@@ -154,7 +154,14 @@ interface AppState extends AppData {
   /** Ajoute des flux à un compte ; un flux déjà connu (même `externalId`) est remplacé, pas dupliqué.
    *  Avec `since`, `flows` est l'historique complet depuis ce jour : les flux importés
    *  (porteurs d'un `externalId`) datés d'après et absents de `flows` sont supprimés. */
-  mergeCashFlows: (accountId: string, flows: Omit<CashFlow, 'id' | 'accountId'>[], since?: string) => void;
+  /** `since` (et `until`, inclus) : fenêtre que `flows` couvre entièrement — les flux importés de
+   *  cette fenêtre absents de `flows` sont supprimés. Sans `until`, la fenêtre est ouverte. */
+  mergeCashFlows: (
+    accountId: string,
+    flows: Omit<CashFlow, 'id' | 'accountId'>[],
+    since?: string,
+    until?: string
+  ) => void;
 
   /** Journal des opérations des relevés importés (CSV Revolut). */
   investmentOps: InvestmentOp[];
@@ -402,7 +409,7 @@ export const useStore = create<AppState>()(
       setBudgetIncludeLoans: (v) => set({ budgetIncludeLoans: v }),
 
       cashFlows: [],
-      mergeCashFlows: (accountId, flows, since) =>
+      mergeCashFlows: (accountId, flows, since, until) =>
         set((s) => {
           const incoming = new Set(flows.map((f) => f.externalId).filter(Boolean));
           const kept = s.cashFlows.filter(
@@ -410,7 +417,8 @@ export const useStore = create<AppState>()(
               !(
                 f.accountId === accountId &&
                 f.externalId &&
-                (incoming.has(f.externalId) || (since !== undefined && f.date >= since))
+                (incoming.has(f.externalId) ||
+                  (since !== undefined && f.date >= since && (until === undefined || f.date <= until)))
               )
           );
           return { cashFlows: [...kept, ...flows.map((f) => ({ ...f, id: uid(), accountId }))] };

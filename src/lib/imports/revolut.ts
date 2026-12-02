@@ -478,7 +478,7 @@ export type RevolutImportTarget = { accountId: string } | { newAccount: { name: 
 export function revolutImportAccounts() {
   const { accounts, connections } = useStore.getState();
   const ids = new Set(connections.filter((c) => c.provider === 'revolut').map((c) => c.id));
-  return accounts.filter((a) => a.connectionId && ids.has(a.connectionId) && a.externalId);
+  return accounts.filter((a) => a.connectionId && ids.has(a.connectionId) && a.externalId?.startsWith('revolut-csv-'));
 }
 
 /**

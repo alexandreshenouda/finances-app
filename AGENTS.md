@@ -526,12 +526,33 @@ Documents → Stocks → Account statement → CSV). Plans for BoursoBank / Fort
   (`IMPORT_ONLY_PROVIDERS`: skipped by `syncAllConnections`, `syncConnection` throws). Each import
   targets a chosen account (`revolut-csv-<uid>` externalId), so several Revolut accounts work.
 - The screen works on web too (`<input type=file>`; `File.pickFileAsync` on native).
-- **Wrong file, not wrong language**: the stock statement's headers are English whatever the app
-  language (as other open-source parsers note). The usual mistake is the *consolidated statement*
-  (« Relevé consolidé »: current accounts, money-market funds, an « Investment Services » section,
-  `---------` separators, localized), which holds no stock transactions. `isConsolidatedStatement`
-  spots it and `errors.rv_releve_consolide` names the right export. Don't add guessed localized
-  headers or types: only add labels seen in a real export.
+- **Two Revolut files, one screen** (`parseRevolutFile` dispatches): the stock statement's headers
+  are English whatever the app language (as other open-source parsers note); the *consolidated
+  statement* (« Relevé consolidé ») is localized and has no stock transactions (its « Investment
+  Services » section only summarises). `isConsolidatedStatement` spots it (`---------` separators +
+  an `Investment Services` section title); `parseRevolutCsv` alone still throws
+  `errors.rv_releve_consolide` for it. Don't add guessed localized labels: only labels seen in a
+  real export (French verified 2026-12; English ones in `revolutConsolidated.ts` are unverified).
+
+## Revolut consolidated statement (`src/lib/imports/revolutConsolidated.ts`)
+- Sections `<Product> Récapitulatifs` / `<Product> Relevés de transactions` (`Summaries` /
+  `Transaction statements`), split by `---------` rows; an account block starts with a one-cell row
+  `<title> (<ISO currency>)`. Products: `Comptes courants` → `courant`, `Fonds monétaires flexibles`
+  → `livret`; any other product is listed in `skippedProducts` (warning), never guessed, and dated
+  rows of `Investment Services` are counted (`investmentRows`) to say they are not imported.
+- Read per account: closing balance (`Solde de clôture`: € cell then native cell), joint-account
+  share (first `Responsabilité`, → `ownershipPct`), fund ISIN, end-of-day balance history from the
+  **first** `Solde` column (the € one for foreign-currency accounts), and the fund's net interest
+  (`Rendement net distribué et retiré` → `interest` cash flows with the ISIN). Dates are localized
+  (`1 janv. 2026`, `parseStatementDate`), amounts `4 914,73€` / `90,00 CHF` go through `parseNumber`.
+- No duplicates: account `externalId` = `revolut-conso:<product>:<title>`; one snapshot per day
+  (`recordSnapshot` overwrites the day); interest merged with `mergeCashFlows(…, since, until)`
+  over the table's date range (`until` exists for this: an older file must not purge later flows);
+  `Account.importedThrough` = last day of the newest imported statement — an older statement adds
+  history but doesn't replace `cashBalance`. User edits (name, type, `ownershipPct`) are kept.
+- Currencies the app doesn't handle (GBP, EGP…) are kept in € (`closingEur`). Current accounts are
+  unticked by default when an Enable Banking connection exists (they'd be counted twice), as are
+  accounts with no balance and no transaction (`defaultSelection`).
 
 ## Connector holdings are updated in place (`persistExternalAccounts`)
 Lines are matched to the existing ones by `holdingMatchKey` (`sourceKey` → ISIN → symbol → name)

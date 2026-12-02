@@ -144,6 +144,9 @@ export interface Account {
   peaDeposits?: number;
   /** PEA : plafond de versements remonté par le connecteur ; absent = `PEA_CEILING_EUR`. */
   peaCeiling?: number;
+  /** Compte alimenté par relevé importé : dernier jour couvert par le relevé le plus récent
+   *  (YYYY-MM-DD). Un relevé plus ancien n'écrase pas le solde courant. */
+  importedThrough?: string;
   createdAt: string; // ISO
   archived?: boolean;
 }

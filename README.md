@@ -282,7 +282,13 @@ fictif. Thème **Or** (par défaut) :
   déjà importées / retirées, types ignorés, positions obtenues) s'affiche avant l'écriture. Fonctionne
   aussi sur le web (aucun appel réseau). Attention : c'est le relevé du compte **Actions** qu'il
   faut exporter, pas le « relevé consolidé » de tous les comptes (qui ne contient pas les
-  opérations sur actions) ; l'app reconnaît ce dernier et indique le bon export.
+  opérations sur actions).
+- **Revolut — relevé consolidé (import CSV)** : le même écran accepte le relevé consolidé exporté en
+  français (tous comptes). Chaque compte trouvé (comptes courants, y compris en CHF ou joints avec
+  leur quote-part, et fonds monétaire flexible) est proposé à cocher ; l'import écrit son solde, son
+  historique de soldes de fin de journée (courbes) et les intérêts nets du fonds. Ré-importer met à
+  jour sans doublon, et un relevé plus ancien complète l'historique sans écraser le solde actuel.
+  Les comptes courants déjà suivis par Enable Banking sont décochés par défaut.
 - **Snapshots quotidiens** : chaque mise à jour (cours, synchro ou saisie) enregistre au plus un
   point par jour et par compte ; les courbes se construisent à partir de ces points (report de la
   dernière valeur connue pour les comptes non mis à jour). Le snapshot du jour porte aussi la
@@ -636,7 +642,7 @@ src/
     realestate.ts      estimation des biens, amortissement des crédits (constant/paliers)
     prices/            Yahoo Finance, CoinGecko, JustETF scraper (ETFs & actions) & indice INSEE
     connectors/        Binance, Kraken, Enable Banking (JWT RS256), Trade Republic
-    imports/           relevé CSV Revolut : lecture, journal, PRU, dédoublonnage
+    imports/           relevés CSV Revolut : compte Actions (journal, PRU) et relevé consolidé
 
 test/                  tests unitaires Vitest des calculs (voir « Tests »), + bouchons
                        des modules natifs dans test/stubs/

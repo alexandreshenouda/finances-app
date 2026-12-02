@@ -663,7 +663,9 @@
     "rv_compte_introuvable": "Target account not found.",
     "rv_historique_incomplet": "Incomplete history: more shares sold than held for {{tickers}}. Import an \"All time\" statement.",
     "rv_especes_negatives": "Recomputed {{currency}} cash is negative ({{amount}}): incomplete statement, set to 0.",
-    "rv_releve_consolide": "This file is Revolut's consolidated statement (current accounts, money-market funds…), not the stocks account statement. In the Revolut app: Invest → More → Documents → Stocks → Account statement → CSV format."
+    "rv_releve_consolide": "This file is Revolut's consolidated statement (current accounts, money-market funds…), not the stocks account statement. In the Revolut app: Invest → More → Documents → Stocks → Account statement → CSV format.",
+    "rvc_produits_ignores": "Unsupported products, skipped: {{products}}.",
+    "rvc_actions_non_importees": "{{count}} \"Investment Services\" transactions are not imported from this statement: for stocks, import the stocks account statement."
   },
   "objectives": {
     "a_epargner": "Save {{amount}}/month",
@@ -1445,9 +1447,9 @@
   },
   "revolutImport": {
     "titre": "Revolut import",
-    "intro": "Revolut has no API for investment accounts: import your Invest account's CSV statement. Positions, cost basis, cash, deposits and dividends are rebuilt from it.",
-    "etapes": "In the Revolut app: Invest → More → Documents → Stocks → your account → Account statement → CSV format → period \"All time\". Don't use the consolidated statement (all accounts): it doesn't contain the stock transactions.",
-    "dedoublonnage": "Re-importing a statement updates the account without duplicates: the file replaces the transactions already imported over its period and keeps those outside it.",
+    "intro": "Import a Revolut CSV statement. Stocks account statement: positions, cost basis, cash, deposits and dividends are rebuilt from it. Consolidated statement: balances and history of the current accounts and the flexible money-market fund, interest included.",
+    "etapes": "Stocks: Invest → More → Documents → Stocks → your account → Account statement → CSV format → period \"All time\". The consolidated statement (all accounts) doesn't contain the stock transactions.",
+    "dedoublonnage": "Re-importing a statement updates the accounts without duplicates: transactions and balances of its period replace those already imported, the rest is kept; an older statement doesn't replace the current balance.",
     "choisir_fichier": "Choose the CSV file",
     "changer_fichier": "Choose another file",
     "apercu": "Preview",
@@ -1465,6 +1467,13 @@
     "termine": "Import complete",
     "termine_ok": "Account up to date.",
     "lecture_impossible": "Cannot read the file",
-    "import_impossible": "Import failed"
+    "import_impossible": "Import failed",
+    "conso_intro": "Consolidated statement: {{count}} accounts found, transactions up to {{date}}. Tick those to import: balance, end-of-day balance history and money-market fund interest.",
+    "conso_enable_banking": "Your current accounts are already tracked by Enable Banking: they are unticked so they aren't counted twice.",
+    "conso_jours": "{{count}} days of history",
+    "conso_interets": "interest {{amount}}",
+    "conso_quote_part": "share {{pct}}%",
+    "conso_deja_importe": "already imported (updated)",
+    "conso_termine": "{{count}} accounts updated from the consolidated statement."
   }
 }

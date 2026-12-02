@@ -663,7 +663,9 @@
     "rv_compte_introuvable": "Zielkonto nicht gefunden.",
     "rv_historique_incomplet": "Unvollständige Historie: mehr verkauft als gehalten bei {{tickers}}. Importieren Sie einen Auszug für den gesamten Zeitraum.",
     "rv_especes_negatives": "Berechneter {{currency}}-Barbestand negativ ({{amount}}): unvollständiger Auszug, auf 0 gesetzt.",
-    "rv_releve_consolide": "Diese Datei ist Revoluts konsolidierter Kontoauszug (Girokonten, Geldmarktfonds…), nicht der Auszug des Aktienkontos. In der Revolut-App: Investieren → Mehr → Dokumente → Aktien → Kontoauszug → Format CSV."
+    "rv_releve_consolide": "Diese Datei ist Revoluts konsolidierter Kontoauszug (Girokonten, Geldmarktfonds…), nicht der Auszug des Aktienkontos. In der Revolut-App: Investieren → Mehr → Dokumente → Aktien → Kontoauszug → Format CSV.",
+    "rvc_produits_ignores": "Nicht unterstützte Produkte, übersprungen: {{products}}.",
+    "rvc_actions_non_importees": "{{count}} „Investment Services“-Transaktionen werden aus diesem Auszug nicht importiert: Für Aktien den Auszug des Aktienkontos importieren."
   },
   "objectives": {
     "a_epargner": "{{amount}}/Monat sparen",
@@ -1445,9 +1447,9 @@
   },
   "revolutImport": {
     "titre": "Revolut-Import",
-    "intro": "Revolut bietet keine API für Depots: Importieren Sie den CSV-Kontoauszug Ihres Invest-Kontos. Positionen, Einstandskurse, Barbestand, Einzahlungen und Dividenden werden daraus berechnet.",
-    "etapes": "In der Revolut-App: Investieren → Mehr → Dokumente → Aktien → Ihr Konto → Kontoauszug → Format CSV → Zeitraum „Gesamter Zeitraum“. Nicht den konsolidierten Kontoauszug (alle Konten) verwenden: Er enthält keine Aktientransaktionen.",
-    "dedoublonnage": "Ein erneuter Import aktualisiert das Konto ohne Duplikate: Die Datei ersetzt die bereits importierten Transaktionen ihres Zeitraums, andere bleiben erhalten.",
+    "intro": "Importieren Sie einen Revolut-CSV-Auszug. Auszug des Aktienkontos: Positionen, Einstandskurse, Barbestand, Einzahlungen und Dividenden werden daraus berechnet. Konsolidierter Auszug: Salden und Verlauf der Girokonten und des flexiblen Geldmarktfonds, inklusive Zinsen.",
+    "etapes": "Aktien: Investieren → Mehr → Dokumente → Aktien → Ihr Konto → Kontoauszug → Format CSV → Zeitraum „Gesamter Zeitraum“. Der konsolidierte Auszug (alle Konten) enthält keine Aktientransaktionen.",
+    "dedoublonnage": "Ein erneuter Import aktualisiert die Konten ohne Duplikate: Transaktionen und Salden seines Zeitraums ersetzen die bereits importierten, der Rest bleibt; ein älterer Auszug ersetzt nicht den aktuellen Saldo.",
     "choisir_fichier": "CSV-Datei wählen",
     "changer_fichier": "Andere Datei wählen",
     "apercu": "Vorschau",
@@ -1465,6 +1467,13 @@
     "termine": "Import abgeschlossen",
     "termine_ok": "Konto aktuell.",
     "lecture_impossible": "Datei nicht lesbar",
-    "import_impossible": "Import fehlgeschlagen"
+    "import_impossible": "Import fehlgeschlagen",
+    "conso_intro": "Konsolidierter Auszug: {{count}} Konten gefunden, Transaktionen bis {{date}}. Wählen Sie die zu importierenden: Saldo, Tagesendsalden und Zinsen des Geldmarktfonds.",
+    "conso_enable_banking": "Ihre Girokonten werden bereits über Enable Banking verfolgt: Sie sind abgewählt, damit sie nicht doppelt zählen.",
+    "conso_jours": "{{count}} Tage Historie",
+    "conso_interets": "Zinsen {{amount}}",
+    "conso_quote_part": "Anteil {{pct}} %",
+    "conso_deja_importe": "bereits importiert (wird aktualisiert)",
+    "conso_termine": "{{count}} Konten aus dem konsolidierten Auszug aktualisiert."
   }
 }

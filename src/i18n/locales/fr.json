@@ -663,7 +663,9 @@
     "rv_compte_introuvable": "Compte cible introuvable.",
     "rv_historique_incomplet": "Historique incomplet : plus de titres vendus que détenus pour {{tickers}}. Importez un relevé « Depuis le début ».",
     "rv_especes_negatives": "Liquidités {{currency}} recalculées négatives ({{amount}}) : relevé incomplet, ramenées à 0.",
-    "rv_releve_consolide": "Ce fichier est le « relevé consolidé » Revolut (comptes courants, fonds monétaires…), pas le relevé du compte Actions. Dans l'app Revolut : Investir → Plus → Documents → Actions → Relevé de compte → format CSV."
+    "rv_releve_consolide": "Ce fichier est le « relevé consolidé » Revolut (comptes courants, fonds monétaires…), pas le relevé du compte Actions. Dans l'app Revolut : Investir → Plus → Documents → Actions → Relevé de compte → format CSV.",
+    "rvc_produits_ignores": "Produits non pris en charge, ignorés : {{products}}.",
+    "rvc_actions_non_importees": "{{count}} opérations « Investment Services » ne sont pas importées depuis ce relevé : pour les actions, importez le relevé du compte Actions."
   },
   "objectives": {
     "a_epargner": "À épargner {{amount}}/mois",
@@ -1445,9 +1447,9 @@
   },
   "revolutImport": {
     "titre": "Import Revolut",
-    "intro": "Revolut n'offre pas d'API pour les comptes-titres : importez le relevé CSV de votre compte Invest. Lignes, PRU, liquidités, versements et dividendes en sont recalculés.",
-    "etapes": "Dans l'app Revolut : Investir → Plus → Documents → Actions → votre compte → Relevé de compte → format CSV → période « Depuis le début ». N'utilisez pas le « relevé consolidé » (tous comptes), qui ne contient pas les opérations sur actions.",
-    "dedoublonnage": "Ré-importer un relevé met à jour le compte sans doublon : le fichier remplace les opérations déjà importées sur sa période, celles hors de sa période sont conservées.",
+    "intro": "Importez un relevé Revolut en CSV. Relevé du compte Actions : lignes, PRU, liquidités, versements et dividendes en sont recalculés. Relevé consolidé : soldes et historique des comptes courants et du fonds monétaire flexible, intérêts compris.",
+    "etapes": "Actions : Investir → Plus → Documents → Actions → votre compte → Relevé de compte → format CSV → période « Depuis le début ». Le relevé consolidé (tous comptes) ne contient pas les opérations sur actions.",
+    "dedoublonnage": "Ré-importer un relevé met à jour les comptes sans doublon : les opérations et soldes de sa période remplacent ceux déjà importés, le reste est conservé ; un relevé plus ancien ne remplace pas le solde actuel.",
     "choisir_fichier": "Choisir le fichier CSV",
     "changer_fichier": "Choisir un autre fichier",
     "apercu": "Aperçu",
@@ -1465,6 +1467,13 @@
     "termine": "Import terminé",
     "termine_ok": "Compte à jour.",
     "lecture_impossible": "Lecture impossible",
-    "import_impossible": "Import impossible"
+    "import_impossible": "Import impossible",
+    "conso_intro": "Relevé consolidé : {{count}} comptes trouvés, opérations jusqu'au {{date}}. Cochez ceux à importer : solde, historique des soldes de fin de journée et intérêts du fonds monétaire.",
+    "conso_enable_banking": "Vos comptes courants sont déjà suivis par Enable Banking : ils sont décochés pour ne pas compter deux fois.",
+    "conso_jours": "{{count}} jours d'historique",
+    "conso_interets": "intérêts {{amount}}",
+    "conso_quote_part": "quote-part {{pct}} %",
+    "conso_deja_importe": "déjà importé (mis à jour)",
+    "conso_termine": "{{count}} comptes mis à jour depuis le relevé consolidé."
   }
 }

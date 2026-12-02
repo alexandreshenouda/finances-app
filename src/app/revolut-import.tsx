@@ -1,25 +1,32 @@
 /** Import du relevé de compte-titres Revolut (CSV) : choix du fichier, aperçu, écriture. */
-import { Button, Card, Chips, Field, ListCard, ListRow, SectionTitle } from '@/components/ui';
+import { Button, Card, Checkbox, Chips, Field, ListCard, ListRow, SectionTitle } from '@/components/ui';
 import { C, CONTENT, FONT, useStyles } from '@/constants/theme';
 import { notify } from '@/lib/confirm';
-import { formatDate, formatEur, formatQuantity } from '@/lib/format';
+import { formatDate, formatEur, formatMoney, formatQuantity } from '@/lib/format';
 import {
   applyRevolutImport,
   cashEur,
-  parseRevolutCsv,
   previewMerge,
   replayLedger,
   revolutImportAccounts,
   type RevolutCsvParse,
 } from '@/lib/imports/revolut';
+import {
+  applyRevolutConsolidated,
+  consolidatedWarnings,
+  defaultSelection,
+  existingConsolidatedAccount,
+  parseRevolutFile,
+  type ConsolidatedParse,
+} from '@/lib/imports/revolutConsolidated';
 import { refreshAllPrices } from '@/lib/prices';
 import { useStore } from '@/lib/store';
-import { ACCOUNT_TYPE_LABELS, type AccountType } from '@/lib/types';
+import { ACCOUNT_TYPE_LABELS, CURRENCIES, type AccountType, type Currency } from '@/lib/types';
 import { File } from 'expo-file-system';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, ScrollView, StyleSheet, Text } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 const NEW = '__new__';
 const NEW_TYPES: AccountType[] = ['cto', 'pea'];
@@ -71,6 +78,9 @@ export default function RevolutImport() {
   const targets = revolutImportAccounts();
 
   const [file, setFile] = useState<{ name: string; parse: RevolutCsvParse } | null>(null);
+  const [conso, setConso] = useState<{ name: string; parse: ConsolidatedParse } | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
+  const hasBankSync = useStore((s) => s.connections.some((c) => c.provider === 'enablebanking'));
   const [target, setTarget] = useState<string>(
     accountId && targets.some((a) => a.id === accountId) ? accountId : targets[0]?.id ?? NEW
   );
@@ -97,9 +107,18 @@ export default function RevolutImport() {
     try {
       const picked = await pickTextFile();
       if (!picked) return;
-      setFile({ name: picked.name, parse: parseRevolutCsv(picked.text) });
+      const read = parseRevolutFile(picked.text);
+      if (read.kind === 'consolidated') {
+        setFile(null);
+        setConso({ name: picked.name, parse: read.parse });
+        setSelected(defaultSelection(read.parse, hasBankSync));
+      } else {
+        setConso(null);
+        setFile({ name: picked.name, parse: read.parse });
+      }
     } catch (e: any) {
       setFile(null);
+      setConso(null);
       notify(t('revolutImport.lecture_impossible'), String(e?.message ?? e));
     }
   };
@@ -123,6 +142,23 @@ export default function RevolutImport() {
     }
   };
 
+  const runConso = () => {
+    if (!conso) return;
+    setBusy(true);
+    try {
+      const r = applyRevolutConsolidated(conso.parse, selected);
+      notify(t('revolutImport.termine'), t('revolutImport.conso_termine', { count: r.accountIds.length }));
+      router.replace('/patrimoine');
+    } catch (e: any) {
+      notify(t('revolutImport.import_impossible'), String(e?.message ?? e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggle = (key: string) =>
+    setSelected((s) => (s.includes(key) ? s.filter((k) => k !== key) : [...s, key]));
+
   const targetOptions = [...targets.map((a) => a.id), NEW];
   const targetLabels: Record<string, string> = { [NEW]: t('revolutImport.nouveau_compte') };
   for (const a of targets) targetLabels[a.id] = a.name;
@@ -137,7 +173,57 @@ export default function RevolutImport() {
           <Text style={[styles.text, { marginTop: 8 }]}>{t('revolutImport.dedoublonnage')}</Text>
         </Card>
 
-        <Button title={file ? t('revolutImport.changer_fichier') : t('revolutImport.choisir_fichier')} variant="secondary" onPress={pick} />
+        <Button
+          title={file || conso ? t('revolutImport.changer_fichier') : t('revolutImport.choisir_fichier')}
+          variant="secondary"
+          onPress={pick}
+        />
+
+        {conso && (
+          <>
+            <SectionTitle>{t('revolutImport.apercu')}</SectionTitle>
+            <Card>
+              <Text style={styles.fileName}>{conso.name}</Text>
+              <Text style={styles.text}>
+                {t('revolutImport.conso_intro', {
+                  count: conso.parse.accounts.length,
+                  date: conso.parse.endDate ? formatDate(conso.parse.endDate) : '—',
+                })}
+              </Text>
+              {hasBankSync && <Text style={styles.text}>{t('revolutImport.conso_enable_banking')}</Text>}
+              {consolidatedWarnings(conso.parse).map((w) => (
+                <Text key={w} style={styles.warn}>
+                  {w}
+                </Text>
+              ))}
+            </Card>
+            <Card>
+              {conso.parse.accounts.map((a) => {
+                const supported = (CURRENCIES as string[]).includes(a.currency);
+                const balance =
+                  a.closingNative !== undefined && supported
+                    ? formatMoney(a.closingNative, a.currency as Currency, true)
+                    : formatEur(a.closingEur ?? 0, true);
+                const interest = a.interest.reduce((sum, i) => sum + i.amountEur, 0);
+                const details = [
+                  ACCOUNT_TYPE_LABELS[a.type],
+                  balance,
+                  t('revolutImport.conso_jours', { count: a.history.length }),
+                  interest > 0 ? t('revolutImport.conso_interets', { amount: formatEur(interest, true) }) : undefined,
+                  a.ownershipPct !== undefined ? t('revolutImport.conso_quote_part', { pct: a.ownershipPct }) : undefined,
+                  existingConsolidatedAccount(a) ? t('revolutImport.conso_deja_importe') : undefined,
+                ].filter(Boolean);
+                return (
+                  <View key={a.key} style={{ marginBottom: 10 }}>
+                    <Checkbox label={a.title} value={selected.includes(a.key)} onChange={() => toggle(a.key)} />
+                    <Text style={styles.text}>{details.join('  ·  ')}</Text>
+                  </View>
+                );
+              })}
+            </Card>
+            <Button title={t('revolutImport.importer')} onPress={runConso} loading={busy} disabled={selected.length === 0} />
+          </>
+        )}
 
         {file && (
           <>
