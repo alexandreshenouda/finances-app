@@ -126,10 +126,14 @@ export function LineChart({
     return { x, y, d, area, min, max, lo, hi, baseY, zeroTop, zeroBottom };
   }, [width, points, isPct]);
 
+  // Une nouvelle série (changement de période, rafraîchissement, resync) invalide
+  // l'index inspecté : il pourrait dépasser la nouvelle longueur.
+  useEffect(() => setTouchIdx(null), [points]);
+
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
 
   const locate = (locationX: number) => {
-    if (!geom || points.length < 2) return;
+    if (!geom || points.length < 2 || !Number.isFinite(locationX)) return;
     const i = Math.round((locationX / width) * (points.length - 1));
     setTouchIdx(Math.max(0, Math.min(points.length - 1, i)));
   };
@@ -142,7 +146,11 @@ export function LineChart({
     );
   }
 
-  const touched = touchIdx !== null ? points[touchIdx] : null;
+  // `points[touchIdx]` peut être hors limites pendant le rendu qui suit un
+  // changement de série (l'effet de remise à zéro passe après) : ne jamais le
+  // déréférencer sans ce garde-fou — c'était le crash « Cannot read property
+  // 'value' of undefined » sur Android.
+  const touched = touchIdx !== null ? (points[touchIdx] ?? null) : null;
   /** Couleur d'un point : thème au-dessus de 0 %, rouge en dessous (mode performance uniquement). */
   const colorAt = (v: number) => (isPct && v < 0 ? C.negative : color);
   const strokePaint = isPct ? `url(#${strokeId})` : color;
@@ -171,6 +179,9 @@ export function LineChart({
           onResponderGrant={(e) => locate(e.nativeEvent.locationX)}
           onResponderMove={(e) => locate(e.nativeEvent.locationX)}
           onResponderRelease={() => setTouchIdx(null)}
+          // Le ScrollView parent (défilement, pull-to-refresh) peut reprendre le
+          // geste : sans ceci le réticule restait figé sur un index périmé.
+          onResponderTerminate={() => setTouchIdx(null)}
         >
           <Svg width={width} height={H}>
             <Defs>
@@ -221,7 +232,7 @@ export function LineChart({
               />
             )}
             <Path d={geom.d} stroke={strokePaint} strokeWidth={2} fill="none" strokeLinejoin="round" />
-            {touchIdx !== null && (
+            {touchIdx !== null && touched && (
               <>
                 <Line
                   x1={geom.x(touchIdx)}
@@ -234,9 +245,9 @@ export function LineChart({
                 />
                 <Circle
                   cx={geom.x(touchIdx)}
-                  cy={geom.y(points[touchIdx].value)}
+                  cy={geom.y(touched.value)}
                   r={5}
-                  fill={colorAt(points[touchIdx].value)}
+                  fill={colorAt(touched.value)}
                   stroke={C.bg}
                   strokeWidth={2}
                 />

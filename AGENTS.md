@@ -249,6 +249,12 @@ and relative performance over time (in %).
   a note (`chart.perf_*`) saying which basis is used. Snapshots older than this feature have no
   `gain`/`cost`; there is no backfill. Real estate (property screen, real-estate part of the
   Synthèse) stays balance-based. The demo generator writes `gain`/`cost` on its snapshots.
+- **Crosshair index is stale-prone**: `LineChart`'s `touchIdx` survives a change of `points`
+  (period chip, refresh, resync), and `onResponderRelease` never fires when the parent
+  `ScrollView` / pull-to-refresh steals the gesture. Always read the point through the guarded
+  `touched` (`points[touchIdx] ?? null`), keep `onResponderTerminate` and the reset-on-`points`
+  effect — a bare `points[touchIdx].value` crashed the Android app (`Cannot read property
+  'value' of undefined`).
 
 ## Synthèse header refresh
 The Synthèse screen overrides `headerRight` with `navigation.setOptions` to put a refresh icon
