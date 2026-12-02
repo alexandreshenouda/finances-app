@@ -100,6 +100,16 @@ describe('persistExternalAccounts', () => {
     expect(S().cashFlows).toEqual([]);
   });
 
+  it('reprend la date d’ouverture du connecteur sans écraser celle saisie', () => {
+    const conn = connection('boursobank');
+    persistExternalAccounts(conn, result({ type: 'pea', openingDate: '2019-05-02' }));
+    const [acc] = accountsOf(conn.id);
+    expect(acc.openingDate).toBe('2019-05-02');
+    S().upsertAccount({ ...acc, openingDate: '2018-01-15' });
+    persistExternalAccounts(conn, result({ type: 'pea', openingDate: '2019-05-02' }));
+    expect(accountsOf(conn.id)[0].openingDate).toBe('2018-01-15');
+  });
+
   it('ne touche pas au cumul de versements saisi quand le connecteur ne le fournit pas', () => {
     const conn = connection('binance');
     persistExternalAccounts(conn, result());
@@ -170,6 +180,7 @@ describe('syncConnection', () => {
     ['kraken', 'Identifiants Kraken introuvables'],
     ['enablebanking', 'Identifiants Enable Banking introuvables'],
     ['traderepublic', 'Trade Republic nécessite une validation 2FA : utilisez le bouton Reconnecter.'],
+    ['boursobank', 'BoursoBank demande une validation dans son app : utilisez le bouton Reconnecter.'],
   ] as const)('%s : échoue proprement et mémorise l’erreur sur la connexion', async (provider, message) => {
     const conn = connection(provider);
     await expect(syncConnection(conn.id)).rejects.toThrow(message);
@@ -210,10 +221,11 @@ describe('syncConnection', () => {
 
 describe('syncAllConnections', () => {
   it('ignore les connexions interactives et n’échoue pas globalement', async () => {
-    expect(INTERACTIVE_PROVIDERS).toEqual(['traderepublic']);
+    expect(INTERACTIVE_PROVIDERS).toEqual(['traderepublic', 'boursobank']);
     const ok = connection('binance', 'Mon Binance');
     connection('kraken', 'Mon Kraken'); // pas d'identifiants
     connection('traderepublic', 'Mon TR');
+    connection('boursobank', 'Mon Bourso');
     await setSecret(connectionSecretKey(ok.id), JSON.stringify({ apiKey: 'k', apiSecret: 's' }));
     mockFetch([
       ['/api/v3/account', json({ balances: [{ asset: 'ZZZ', free: '1', locked: '0' }] })],

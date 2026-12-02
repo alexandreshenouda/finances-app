@@ -551,7 +551,8 @@
     "gemini_label": "Google Gemini (InvestCounsel AI)",
     "gemini_actif": "API key encrypted in device secure storage",
     "gemini_supprimer_confirm": "The Google Gemini API key will be removed from device secure storage.",
-    "ajouter_note": "Enable Banking (free, personal use) covers checking accounts via PSD2: French banks, and Revolut via Lithuania. PEA, brokerage, and life insurance accounts aren't covered by banking APIs: track them manually with automatic prices.\n\nTrade Republic uses an unofficial API (Android only, 2FA on every sync)."
+    "ajouter_note": "Enable Banking (free, personal use) covers checking accounts via PSD2: French banks, and Revolut via Lithuania. PEA, brokerage, and life insurance accounts aren't covered by banking APIs: track them manually with automatic prices.\n\nTrade Republic uses an unofficial API (Android only, 2FA on every sync). BoursoBank also has an unofficial connector (accounts, PEA and securities account with positions; approval in the BoursoBank app may be required).",
+    "bb_bouton": "+ BoursoBank (unofficial)"
   },
   "connectionForm": {
     "aide_kraken": "Create an API key on kraken.com → Settings → API with only the \"Query Funds\" permission.",
@@ -569,7 +570,8 @@
     "binance": "Binance",
     "kraken": "Kraken",
     "enablebanking": "Enable Banking (EU banks)",
-    "traderepublic": "Trade Republic"
+    "traderepublic": "Trade Republic",
+    "boursobank": "BoursoBank"
   },
   "backup": {
     "title": "Backup",
@@ -652,7 +654,24 @@
     "tr_historique_indisponible": "Trade Republic transaction history unavailable ({{message}}): deposits and dividends not updated",
     "tr_versements_non_reconnus": "Trade Republic transaction categories not found: deposit history incomplete (see the debug log)",
     "tr_operations_inconnues_one": "{{count}} Trade Republic transaction of an unknown type ignored ({{types}}) — see the debug log",
-    "tr_operations_inconnues_other": "{{count}} Trade Republic transactions of an unknown type ignored ({{types}}) — see the debug log"
+    "tr_operations_inconnues_other": "{{count}} Trade Republic transactions of an unknown type ignored ({{types}}) — see the debug log",
+    "bb_2fa_requise": "BoursoBank requires approval in its app: use the Reconnect button.",
+    "bb_clavier_inconnu": "BoursoBank's virtual keypad has changed: login is impossible until the connector is updated (see the debug log).",
+    "bb_mot_de_passe_invalide": "The BoursoBank password contains digits only.",
+    "bb_identifiants_invalides": "Invalid BoursoBank client number or password.",
+    "bb_http": "BoursoBank: HTTP {{status}} response",
+    "bb_page_inattendue": "BoursoBank returned an unexpected page (the site may have changed; see the debug log). Try logging in once on clients.boursobank.com.",
+    "bb_validation_impossible": "BoursoBank approval failed (HTTP {{status}})",
+    "bb_validation_non_geree": "BoursoBank asks for {{type}} verification, which is not supported: only approval in the BoursoBank app is.",
+    "bb_qrcode_requis": "BoursoBank asks you to scan a QR code: approve a login on clients.boursobank.com, then try again.",
+    "bb_delai_depasse": "Timed out: approve the login in the BoursoBank app",
+    "bb_session_expiree": "BoursoBank session expired: log in again.",
+    "bb_aucun_compte": "No BoursoBank account found (see the debug log)",
+    "bb_positions_indisponibles": "Positions of “{{name}}” unavailable ({{message}}): account not updated",
+    "bb_position_illisible": "Position skipped ({{name}}, unreadable quantity)",
+    "bb_cours_introuvable": "Position skipped ({{name}}): no price in euros",
+    "module_cookies_absent": "This app build lacks the native cookie module: install a recent build (APK).",
+    "cookie_refuse": "Cookie rejected by the system for {{url}}"
   },
   "objectives": {
     "a_epargner": "Save {{amount}}/month",
@@ -1428,5 +1447,29 @@
     "deverrouiller": "Unlock",
     "indisponible_titre": "App lock unavailable",
     "indisponible_texte": "No screen lock (passcode, pattern, fingerprint or face) is set up on this device. Set one up in the system settings, then try again."
+  },
+  "bbConnect": {
+    "avertissement": "Unofficial connector: it replays the clients.boursobank.com website and may stop working at any time. Works in the Android / iOS app only. BoursoBank may ask for approval in its app (new device or IP address).",
+    "indisponible_web": "Not available in the browser (CORS and session cookies). Open the Android app.",
+    "identifiant": "Client number",
+    "mot_de_passe": "Password (digits)",
+    "memoriser": "Remember the password on this device",
+    "secret_hint": "Client number (and password if remembered) stored encrypted on the device, never exported.",
+    "se_connecter": "Log in",
+    "etape_login": "Logging in to BoursoBank…",
+    "approuver_attente": "Open the BoursoBank app and approve the pending login…",
+    "etape_recuperation": "Fetching accounts and positions…",
+    "renvoyer_demande": "Send the request again",
+    "demande_renvoyee_titre": "Request sent again",
+    "demande_renvoyee_texte": "A new approval request has been sent.",
+    "choix_titre": "Accounts to import",
+    "choix_hint": "Untick accounts already tracked another way (e.g. through Enable Banking) so they are not counted twice. This choice is kept for the next syncs.",
+    "deja_eb": "already synced through Enable Banking",
+    "importer": "Import",
+    "import_ok": "{{accounts}} account(s) imported: {{positions}} position(s).",
+    "import_avertissements": "Import done. Notes: {{warnings}}",
+    "connecte_titre": "BoursoBank connected",
+    "connexion_impossible": "Login failed",
+    "echec": "Failed"
   }
 }

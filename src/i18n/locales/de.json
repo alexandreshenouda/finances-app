@@ -551,7 +551,8 @@
     "gemini_label": "Google Gemini (InvestCounsel KI)",
     "gemini_actif": "API-Schlüssel verschlüsselt im sicheren Gerätespeicher hinterlegt",
     "gemini_supprimer_confirm": "Der Google Gemini API-Schlüssel wird aus dem sicheren Gerätespeicher gelöscht.",
-    "ajouter_note": "Enable Banking (kostenlos, private Nutzung) deckt Girokonten über PSD2 ab: französische Banken und Revolut über Litauen. PEA, Wertpapier- und Lebensversicherungskonten werden nicht von Banking-APIs abgedeckt: verfolgen Sie sie manuell mit automatischen Kursen.\n\nTrade Republic nutzt eine inoffizielle API (nur Android, 2FA bei jeder Synchronisierung)."
+    "ajouter_note": "Enable Banking (kostenlos, private Nutzung) deckt Girokonten über PSD2 ab: französische Banken und Revolut über Litauen. PEA, Wertpapier- und Lebensversicherungskonten werden nicht von Banking-APIs abgedeckt: verfolgen Sie sie manuell mit automatischen Kursen.\n\nTrade Republic nutzt eine inoffizielle API (nur Android, 2FA bei jeder Synchronisierung). Für BoursoBank gibt es ebenfalls einen inoffiziellen Konnektor (Konten, PEA und Wertpapierdepot mit Positionen; ggf. Bestätigung in der BoursoBank-App).",
+    "bb_bouton": "+ BoursoBank (inoffiziell)"
   },
   "connectionForm": {
     "aide_kraken": "Erstellen Sie einen API-Schlüssel auf kraken.com → Settings → API nur mit der Berechtigung „Query Funds“.",
@@ -569,7 +570,8 @@
     "binance": "Binance",
     "kraken": "Kraken",
     "enablebanking": "Enable Banking (EU-Banken)",
-    "traderepublic": "Trade Republic"
+    "traderepublic": "Trade Republic",
+    "boursobank": "BoursoBank"
   },
   "backup": {
     "title": "Sicherung",
@@ -652,7 +654,24 @@
     "tr_historique_indisponible": "Trade-Republic-Transaktionsverlauf nicht verfügbar ({{message}}): Einzahlungen und Dividenden nicht aktualisiert",
     "tr_versements_non_reconnus": "Transaktionskategorien von Trade Republic nicht gefunden: Einzahlungsverlauf unvollständig (siehe Debug-Protokoll)",
     "tr_operations_inconnues_one": "{{count}} Trade-Republic-Transaktion unbekannten Typs ignoriert ({{types}}) — siehe Debug-Protokoll",
-    "tr_operations_inconnues_other": "{{count}} Trade-Republic-Transaktionen unbekannten Typs ignoriert ({{types}}) — siehe Debug-Protokoll"
+    "tr_operations_inconnues_other": "{{count}} Trade-Republic-Transaktionen unbekannten Typs ignoriert ({{types}}) — siehe Debug-Protokoll",
+    "bb_2fa_requise": "BoursoBank verlangt eine Bestätigung in der App: Nutzen Sie die Schaltfläche „Neu verbinden“.",
+    "bb_clavier_inconnu": "Die virtuelle Tastatur von BoursoBank hat sich geändert: Anmeldung erst nach einem Update des Konnektors möglich (siehe Debug-Protokoll).",
+    "bb_mot_de_passe_invalide": "Das BoursoBank-Passwort besteht nur aus Ziffern.",
+    "bb_identifiants_invalides": "Ungültige BoursoBank-Kundennummer oder ungültiges Passwort.",
+    "bb_http": "BoursoBank: HTTP-Antwort {{status}}",
+    "bb_page_inattendue": "BoursoBank hat eine unerwartete Seite geliefert (die Website hat sich evtl. geändert; siehe Debug-Protokoll). Melden Sie sich einmal auf clients.boursobank.com an.",
+    "bb_validation_impossible": "BoursoBank-Bestätigung fehlgeschlagen (HTTP {{status}})",
+    "bb_validation_non_geree": "BoursoBank verlangt eine Bestätigung per {{type}}, die nicht unterstützt wird: nur die Bestätigung in der BoursoBank-App.",
+    "bb_qrcode_requis": "BoursoBank verlangt das Scannen eines QR-Codes: Bestätigen Sie eine Anmeldung auf clients.boursobank.com und versuchen Sie es erneut.",
+    "bb_delai_depasse": "Zeitüberschreitung: Bestätigen Sie die Anmeldung in der BoursoBank-App",
+    "bb_session_expiree": "BoursoBank-Sitzung abgelaufen: Bitte erneut anmelden.",
+    "bb_aucun_compte": "Kein BoursoBank-Konto gefunden (siehe Debug-Protokoll)",
+    "bb_positions_indisponibles": "Positionen von „{{name}}“ nicht verfügbar ({{message}}): Konto nicht aktualisiert",
+    "bb_position_illisible": "Position übersprungen ({{name}}, Menge unlesbar)",
+    "bb_cours_introuvable": "Position übersprungen ({{name}}): kein Kurs in Euro",
+    "module_cookies_absent": "Diesem App-Build fehlt das native Cookie-Modul: Installieren Sie einen aktuellen Build (APK).",
+    "cookie_refuse": "Cookie vom System abgelehnt für {{url}}"
   },
   "objectives": {
     "a_epargner": "{{amount}}/Monat sparen",
@@ -1428,5 +1447,29 @@
     "deverrouiller": "Entsperren",
     "indisponible_titre": "App-Sperre nicht verfügbar",
     "indisponible_texte": "Auf diesem Gerät ist keine Bildschirmsperre (Code, Muster, Fingerabdruck oder Gesicht) eingerichtet. Richten Sie eine in den Systemeinstellungen ein und versuchen Sie es erneut."
+  },
+  "bbConnect": {
+    "avertissement": "Inoffizieller Konnektor: Er spielt die Website clients.boursobank.com nach und kann jederzeit aufhören zu funktionieren. Nur in der Android-/iOS-App. BoursoBank kann eine Bestätigung in der App verlangen (neues Gerät oder neue IP-Adresse).",
+    "indisponible_web": "Im Browser nicht verfügbar (CORS und Sitzungscookies). Öffnen Sie die Android-App.",
+    "identifiant": "Kundennummer",
+    "mot_de_passe": "Passwort (Ziffern)",
+    "memoriser": "Passwort auf dem Gerät speichern",
+    "secret_hint": "Kundennummer (und Passwort, falls gespeichert) verschlüsselt auf dem Gerät gespeichert, nie exportiert.",
+    "se_connecter": "Anmelden",
+    "etape_login": "Anmeldung bei BoursoBank…",
+    "approuver_attente": "Öffnen Sie die BoursoBank-App und bestätigen Sie die Anmeldung…",
+    "etape_recuperation": "Konten und Positionen werden abgerufen…",
+    "renvoyer_demande": "Anfrage erneut senden",
+    "demande_renvoyee_titre": "Anfrage erneut gesendet",
+    "demande_renvoyee_texte": "Eine neue Bestätigungsanfrage wurde gesendet.",
+    "choix_titre": "Zu importierende Konten",
+    "choix_hint": "Deaktivieren Sie Konten, die bereits anders erfasst werden (z. B. über Enable Banking), damit sie nicht doppelt zählen. Die Auswahl wird für künftige Synchronisierungen gespeichert.",
+    "deja_eb": "bereits über Enable Banking synchronisiert",
+    "importer": "Importieren",
+    "import_ok": "{{accounts}} Konto/Konten importiert: {{positions}} Position(en).",
+    "import_avertissements": "Import abgeschlossen. Hinweise: {{warnings}}",
+    "connecte_titre": "BoursoBank verbunden",
+    "connexion_impossible": "Anmeldung fehlgeschlagen",
+    "echec": "Fehlgeschlagen"
   }
 }

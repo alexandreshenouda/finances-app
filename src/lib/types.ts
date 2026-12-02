@@ -93,7 +93,7 @@ export type AllocationBucket = 'liquidites' | 'fonds_euro_per' | 'actions_marche
 export const ALLOCATION_BUCKET_LABELS: Record<AllocationBucket, string> =
   createLabelProxy('allocationBuckets');
 
-export type ConnectorProvider = 'binance' | 'kraken' | 'enablebanking' | 'traderepublic';
+export type ConnectorProvider = 'binance' | 'kraken' | 'enablebanking' | 'traderepublic' | 'boursobank';
 
 /** Devises gérées. L'EUR est la devise de référence : tout est converti en EUR à l'affichage. */
 export type Currency = 'EUR' | 'USD' | 'CHF';
