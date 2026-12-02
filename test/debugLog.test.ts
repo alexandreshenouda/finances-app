@@ -109,6 +109,18 @@ describe('redactUrl', () => {
     expect(redactUrl('https://a.test/p?apiKey=1&q=paris&token=2')).toBe('https://a.test/p?apiKey=***&q=paris&token=***');
     expect(redactUrl('https://a.test/p?monkey=1')).toBe('https://a.test/p?monkey=1');
   });
+
+  it('masque la session et le challenge OAuth (Fortuneo), y compris dans le fragment', () => {
+    expect(redactUrl('https://api.test/oauth-pkce/authorization-code?session_id=S1')).toBe(
+      'https://api.test/oauth-pkce/authorization-code?session_id=***'
+    );
+    expect(redactUrl('https://a.test/authorize?client_id=K&code_challenge=c%2B&response_type=code')).toBe(
+      'https://a.test/authorize?client_id=***&code_challenge=***&response_type=code'
+    );
+    expect(redactUrl('https://a.test/mon-espace#session_id=S&state=s')).toBe('https://a.test/mon-espace#session_id=***&state=s');
+    // Un `code` ordinaire (code commune…) reste lisible : le code OAuth n'apparaît dans aucune URL journalisée.
+    expect(redactUrl('https://a.test/dvf?code=75056')).toBe('https://a.test/dvf?code=75056');
+  });
 });
 
 describe('semi-anonymisation du journal', () => {

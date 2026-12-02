@@ -28,10 +28,10 @@ export function maskName(value: string): string {
 
 /** Clés dont la valeur désigne une personne (titulaire, émetteur, bénéficiaire, libellé libre). */
 const NAME_KEYS =
-  /^(owner|owner_?name|holder|holder_?name|account_?holder|creditor|creditor_?name|debtor|debtor_?name|counterparty|counterparty_?name|first_?name|last_?name|full_?name|display_?name|customer_?name|remittance_?information|remittance_?information_?unstructured)$/i;
+  /^(owner|owner_?name|holder|holder_?name|account_?holder|creditor|creditor_?name|debtor|debtor_?name|counterparty|counterparty_?name|first_?name|last_?name|sur_?name|full_?name|display_?name|customer_?name|remittance_?information|remittance_?information_?unstructured)$/i;
 /** Clés dont la valeur est un identifiant de compte ou de client. */
 const ACCOUNT_KEYS =
-  /^(iban|bban|bic|account_?number|cash_?account_?number|securities_?account_?number|sec_?acc_?no|account_?id|auth_?account_?id|customer_?id|client_?number|user_?hash|account_?key|uid)$/i;
+  /^(iban|bban|bic|account_?number|cash_?account_?number|securities_?account_?number|sec_?acc_?no|account_?id|auth_?account_?id|customer_?id|uid|access_?code|contract_?number|associated_?cash_?account|numero_?crypte|numero_?masque|operation_?id|sca_?tmp_?token|client_?number|user_?hash|account_?key)$/i;
 /** Libellé d'une opération : nom d'un tiers ou d'un commerce, sauf pour les types ci-dessous. */
 const LABEL_KEYS = /^(title)$/i;
 /**

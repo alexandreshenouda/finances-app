@@ -129,6 +129,35 @@ describe('anonymizeLog — réponses JSON', () => {
     });
   });
 
+  it('masque les identifiants Fortuneo (code d’accès, contrat, média SMS, opération, jeton)', () => {
+    const out = JSON.parse(
+      anonymizeLog(
+        JSON.stringify({
+          access_code: '12345678',
+          contractNumber: 'AV0001234',
+          associatedCashAccount: 'CE998877',
+          sca_medias: [{ numero_crypte: 'ENCRYPTED', numero_masque: '06XXXXXX12', type_media: 'SMS' }],
+          operationId: 'op-123456',
+          sca_tmp_token: 'eyJhbGciOi',
+          firstName: 'Marie',
+          surname: 'Dupont',
+          estimatedBalance: 30000,
+        })
+      )
+    );
+    expect(out).toEqual({
+      access_code: '12••••78',
+      contractNumber: 'AV•••••34',
+      associatedCashAccount: 'CE••••77',
+      sca_medias: [{ numero_crypte: 'EN•••••ED', numero_masque: '06••••••12', type_media: 'SMS' }],
+      operationId: 'op•••••56',
+      sca_tmp_token: 'ey••••••Oi',
+      firstName: 'M•••e',
+      surname: 'D••••t',
+      estimatedBalance: 30000,
+    });
+  });
+
   it('JSON tronqué : repli sur les motifs, tous les libellés masqués par prudence', () => {
     const cut = `{"items":[{"title":"DUPONT \\"M\\" MARIE","eventType":"X","cashAccountNumber":"0123456789"},{"title":"Alphabet","owner":"Jean`;
     const out = anonymizeLog(cut);

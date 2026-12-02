@@ -1,16 +1,28 @@
 /** Orchestrateur de synchronisation : identifiants → connecteur → mise à jour du store. */
 import { todayKey, uid } from '../format';
+import { toEur } from '../fx';
 import i18next from '../i18n';
 import { connectionSecretKey, getSecret } from '../secure';
 import { useStore } from '../store';
-import type { Connection } from '../types';
+import type { Connection, Holding } from '../types';
 import { syncBinance, type BinanceCredentials } from './binance';
 import { syncEnableBanking, type EnableBankingCredentials } from './enablebanking';
 import { syncKraken, type KrakenCredentials } from './kraken';
 import type { SyncResult } from './types';
 
 /** Connexions dont la synchronisation exige une étape interactive (2FA) → pas de sync silencieuse. */
-export const INTERACTIVE_PROVIDERS: Connection['provider'][] = ['traderepublic', 'boursobank'];
+export const INTERACTIVE_PROVIDERS: Connection['provider'][] = ['traderepublic', 'fortuneo', 'boursobank'];
+
+/** Connexions alimentées uniquement par import de fichier (relevé CSV) : rien à synchroniser. */
+export const IMPORT_ONLY_PROVIDERS: Connection['provider'][] = ['revolut'];
+
+/** Clé de rapprochement d'une ligne existante avec une ligne renvoyée par un connecteur. */
+export function holdingMatchKey(h: { sourceKey?: string; isin?: string; symbol?: string; name: string }): string {
+  if (h.sourceKey) return `k:${h.sourceKey}`;
+  if (h.isin?.trim()) return `i:${h.isin.trim().toUpperCase()}`;
+  if (h.symbol?.trim()) return `s:${h.symbol.trim().toUpperCase()}`;
+  return `n:${h.name.trim().toLowerCase()}`;
+}
 
 export async function loadCredentials<T>(connectionId: string): Promise<T | null> {
   const raw = await getSecret(connectionSecretKey(connectionId));
@@ -41,15 +53,19 @@ async function runConnector(conn: Connection): Promise<SyncResult> {
     }
     case 'traderepublic':
       throw new Error(i18next.t('errors.tr_2fa_requise'));
+    case 'fortuneo':
+      throw new Error(i18next.t('errors.ft_sms_requis'));
     case 'boursobank':
       throw new Error(i18next.t('errors.bb_2fa_requise'));
+    case 'revolut':
+      throw new Error(i18next.t('errors.rv_import_seulement'));
   }
 }
 
 /**
  * Applique le résultat d'un connecteur au store : upsert des comptes liés,
  * remplacement de leurs lignes, snapshot EUR du jour. Réutilisé par la synchro
- * headless et par les connecteurs interactifs (Trade Republic).
+ * headless et par les connecteurs interactifs (Trade Republic, Fortuneo).
  */
 export function persistExternalAccounts(conn: Connection, result: SyncResult): void {
   const now = new Date().toISOString();
@@ -89,28 +105,39 @@ export function persistExternalAccounts(conn: Connection, result: SyncResult): v
       );
     }
 
-    const state2 = useStore.getState();
-    for (const h of state2.holdings.filter((h) => h.accountId === account.id)) {
-      state2.deleteHolding(h.id);
+    // Lignes mises à jour EN PLACE (même id) : la classification (secteurs, pays, top 10, cooldown)
+    // et le nom choisi par l'utilisateur survivent à la resynchro. Seules les lignes disparues
+    // chez le fournisseur sont supprimées.
+    const previous = new Map<string, Holding[]>();
+    for (const h of useStore.getState().holdings.filter((h) => h.accountId === account.id)) {
+      const key = holdingMatchKey(h);
+      previous.set(key, [...(previous.get(key) ?? []), h]);
     }
+    let total = ext.cashBalanceEur ?? 0;
     for (const h of ext.holdings) {
+      const match = previous.get(holdingMatchKey(h))?.shift();
+      const keepPrice = h.priceIsEstimate && match?.unitPrice !== undefined;
+      const unitPrice = keepPrice ? match!.unitPrice! : h.unitPriceEur;
       useStore.getState().upsertHolding({
-        id: uid(),
+        ...(match ?? {}),
+        id: match?.id ?? uid(),
         accountId: account.id,
-        name: h.name,
-        symbol: h.symbol,
-        isin: h.isin,
-        priceSource: 'exchange',
+        name: match?.name ?? h.name,
+        // Une ligne repérée par `sourceKey` garde un ticker corrigé à la main.
+        symbol: h.sourceKey && match?.symbol?.trim() ? match.symbol : h.symbol ?? match?.symbol,
+        isin: h.isin ?? match?.isin,
+        sourceKey: h.sourceKey ?? match?.sourceKey,
+        priceSource: h.priceSource ?? 'exchange',
         quantity: h.quantity,
-        unitPrice: h.unitPriceEur,
-        unitPriceDate: now,
+        unitPrice,
+        unitPriceDate: keepPrice ? match!.unitPriceDate : now,
         // PRU fourni par le connecteur : alimente la +/- value latente du compte.
         buyPrice: h.buyPriceEur,
       });
+      total += h.quantity * (keepPrice ? toEur(unitPrice, match!.currency, useStore.getState().fxRates) : unitPrice);
     }
+    for (const gone of [...previous.values()].flat()) useStore.getState().deleteHolding(gone.id);
 
-    const total =
-      (ext.cashBalanceEur ?? 0) + ext.holdings.reduce((acc, h) => acc + h.quantity * h.unitPriceEur, 0);
     useStore.getState().recordSnapshot(account.id, total, 'sync', todayKey());
   }
   useStore.getState().upsertConnection({ ...conn, lastSync: now, lastError: undefined });
@@ -139,7 +166,7 @@ export async function syncAllConnections(): Promise<{ warnings: string[]; errors
   const errors: string[] = [];
   for (const conn of connections) {
     // Les connexions interactives (2FA) ne se synchronisent pas silencieusement.
-    if (INTERACTIVE_PROVIDERS.includes(conn.provider)) continue;
+    if (INTERACTIVE_PROVIDERS.includes(conn.provider) || IMPORT_ONLY_PROVIDERS.includes(conn.provider)) continue;
     try {
       const r = await syncConnection(conn.id);
       warnings.push(...r.warnings);

@@ -340,6 +340,90 @@ savings plans, PEA ceiling usage, etc.:
   yieldToMaturity
 ```
 
+## Fortuneo connector (`src/lib/connectors/fortuneo.ts`, `src/app/ft-connect.tsx`)
+Unofficial: it replays the **web customer area** (`mabanque.fortuneo.fr`). Native-only (CORS),
+SMS code at every login → listed in `INTERACTIVE_PROVIDERS`, `runConnector` throws
+`errors.ft_sms_requis`, the Connexions screen shows "Reconnecter" → `ft-connect`.
+
+**Verified on a real account (2026-12-02, `tools/fortuneo-probe.mjs`)**: the whole login (302 +
+`#session_id`, 403 SCA with `error: 'access_denied'` + `error_code: 'SCA_REQUESTED'` and media
+`{ priority, type_media, numero_masque, numero_crypte }`, OTP 200, 200 + `Location` with the
+code, token 200) and the `Equipment` query. The token body is `{ access_token, expires_in,
+firstAccess, previousAuthenticationDate, accessCode, firstname, surname }`, but the data calls
+work with the cookies alone (`session_id`, `browserUuid`, `Domain=.fortuneo.fr`, `Max-Age=900`:
+a session lasts 15 min, enough for one sync). Balances are **decimal strings** (`"812.40"`) and
+`id` ≠ `accountNumber`. That account had only a current account and two livrets: the
+life-insurance and market-portfolio payloads are **still unverified** (tests pin the real shapes
+in `fortuneo.test.ts` › "forme réelle"). The probe reads password and SMS code without echo —
+keep it that way (readline echoes keystrokes even when paused, hence the close/raw-mode/reopen).
+
+**How to re-derive the protocol.** The web app is a module-federation shell: `/mon-espace` loads
+`mabanque.assets.fortuneo.fr/assets/index-*.js`, which lists one `remoteEntry.live.js` per
+feature (`front-authentication`, `front-account-items`, `front-life-valuation`,
+`front-trading-portfolio`…). Crawl every remote and its `./X.js` chunks (≈ 770 files, 60 MB) and
+grep: login is in `front-authentication` (search `oauth-pkce`), the account list in
+`front-account-items` (GraphQL documents are plain strings: search `query Equipment`), the
+life-insurance client in `front-life-valuation` (`LIFE_INSURANCE_API`), positions in
+`front-trading-portfolio` (`/v2/accounts/{accountId}/portfolio`). `env.json` on the portal holds
+the gateway (`apigeeUrl`) and the public `apigeeApiKey`. Never probe the login endpoints with fake
+credentials — use `tools/fortuneo-probe.mjs` on a real account (it prints response *shapes* only).
+
+**Login** (all on `apigeeUrl`, `apikey` header everywhere):
+1. `GET /oauth-pkce/authorize?client_id=<apikey>&response_type=code&code_challenge_method=S256&
+   code_challenge=…&redirect_uri=https://mabanque.fortuneo.fr/mon-espace&error_uri=…` →
+   redirect whose **fragment** carries `session_id`. RN follows redirects whatever `redirect`
+   says, so `authorize()` reads `Location` (Node/web) **or** `res.url` (native).
+2. `POST /oauth-pkce/authorization-code?session_id=…`, form `access_code`, `password`,
+   `space=PART`. The web client gets **200 + `Location`** (not a 302) whose fragment or query
+   holds `code`; errors come as `#error=` or a JSON `error_code` / `error_description`
+   (`access_denied`, `password_expired`, `invalid session_id`, `FINGERPRINT_NOT_FOUND`).
+   **403 `{ sca_tmp_token, operationId, sca_medias: [{ numero_crypte, numero_masque, type_media }] }`**
+   = SMS required.
+3. `POST /security/operation/otp` (Bearer `sca_tmp_token`, JSON `{ operationId, valueMedia:
+   numero_crypte, typeMedia, template: 'FTOFROTP' }`), then step 2 again on the **same**
+   `session_id` with `password=<SMS code>`, `authenticationMethod=<type_media>`, `operationId`.
+4. `POST /oauth-pkce/token` (form `code`, `code_verifier`, `client_id=<apikey>`, `grant_type`,
+   `redirect_uri`, `rememberMe`). The session is **cookies only** (no bearer): `FtSession` keeps
+   its own jar (Node/tests) on top of the native one.
+- `code_challenge` is **standard base64 with padding** (`btoa`), not base64url: the server
+  compares what the web client sends, so we mirror it (test pins the RFC 7636 vector).
+
+**Data** (JSON, same cookies + `apikey`):
+- Accounts: `POST /account-items-bff/graphql`, query `Equipment` (`financialPortfolio.
+  {lifeInsurance, retirementSavingsPlan, shareSavingsPlan, ordinarySecurities, cash}`,
+  `banking.{current, savings}`; each `accounts { id label accountNumber type { value } balance }`).
+  The web query uses `@defer`; ours doesn't (plain JSON). If the `...Acc` fragment is rejected,
+  the inline variant is retried. Loans and external accounts are skipped.
+- Life insurance / PER: `GET /life-insurance/v1/accounts/{id}` → `estimatedBalance`,
+  `paymentsCumulativeAmount`, `contractsFinancialInstrumentsList[]` (`valued`, `unitsNumber`,
+  `unitCostPrice`, `estimatedBalance`, `financialInstrument { isinCode, netAssetValue,
+  isEuroFund, isScpi }`). Fonds euros → `cashBalanceEur`; a line not yet valued becomes one
+  unit at its estimated balance; any remaining gap to `estimatedBalance` is added to cash so the
+  account total matches Fortuneo.
+- PEA / CTO: `GET /market-account/v2/accounts/{id}/portfolio`. **Only verified shape**: the
+  per-instrument widget reads `holdings[].settlement` (`CASH` / `DSO` = SRD), `.quantity`,
+  `.unitCostPrice`. ISIN / name / price field names are guesses — `parseMarketPortfolio` accepts
+  several, merges CASH+DSO (weighted PRU), logs and counts what it skips
+  (`errors.ft_positions_ignorees`). Lines with an ISIN get `priceSource: 'yahoo'` (prices move
+  between SMS logins); without a price in the payload the PRU is a `priceIsEstimate` fallback.
+  Cash = the account named by GraphQL `accountAdditionalInfos(accountId) { associatedCashAccount }`,
+  absorbed into the envelope; an unmatched `cash` account is emitted on its own as `cto`.
+- A detail call that fails → the account is **not emitted** (warning `errors.ft_detail_indisponible`)
+  so `persistExternalAccounts` leaves its holdings alone. Keep that: emitting it with no holdings
+  would delete them.
+- `externalId` = `fortuneo-<accountNumber>`. UC lines carry `sourceKey` `fortuneo-uc:<isin>`.
+- Account picker: unticked `externalId`s are saved in the connection secret (`excluded`) and
+  reused at the next login; with an Enable Banking account whose institution matches /fortuneo/
+  current + savings are unticked by default. The password is stored only if the user ticks
+  "Mémoriser".
+- Log: every call goes through `tracedFetch('fortuneo', …)`. `redactUrl` masks `session_id`,
+  `code_challenge`, `code_verifier`, `client_id` (also in a `#fragment`); `ACCOUNT_KEYS` covers
+  `access_code`, `contractNumber`, `associatedCashAccount`, `numero_crypte` / `numero_masque`,
+  `operationId`, `sca_tmp_token`. A bare `code=` is **not** masked (DVF commune codes use it);
+  the OAuth code never appears in a logged URL.
+- Not done yet (plan phase 2): cash flows (AV versements/rachats, PEA movements) and the PEA
+  ceiling — no JSON endpoint identified for them in the bundle.
+
 ## JustETF scraper & Diversification classification (`src/lib/prices/justetf.ts`, `src/lib/prices/classification.ts`)
 - **JustETF scraper** (`justetf.ts`) fetches and parses live public profile HTML for ETFs (`/en/etf-profile.html?isin=<ISIN>`) and single stocks (`/en/stock-profiles/<ISIN>`), with fallback to `/fr/...` endpoints.
 - **ETF look-through composition**: extracts real underlying countries (`countryWeights`), sectors (`sectorWeights`), top 10 holdings (`topHoldings`: ISIN, name, weight), ongoing charges (`ter` / `feesPct`), fund name and domicile.
@@ -491,6 +575,76 @@ when the figure does not move. The request is in the debug log (tag `immobilier`
   former has no market performance, the latter does. Keep both notes.
 - `AccountFlows` (account detail) displays money → it carries the `privacyMode` subscription.
 
+## Revolut Invest: CSV statement import (`src/lib/imports/revolut.ts`, `src/app/revolut-import.tsx`)
+Revolut has no personal API for investment accounts (old reverse-engineered clients are dead and
+get accounts flagged), so positions come from the **account statement CSV** (Invest → More →
+Documents → Stocks → Account statement → CSV). Fortuneo, by contrast, has a live connector (see
+"Fortuneo connector" below).
+- **Format**: `Date,Ticker,Type,Quantity,Price per share,Total Amount,Currency,FX Rate`, columns
+  matched **by name**. Money appears as `$52.07`, `-$30.93`, `€20`, `USD 3`; quantities may use a
+  decimal comma (`"0,766"`); timestamps have 3 or 6 fractional digits (normalised to ms *without*
+  `Date`, Hermes doesn't parse µs). **No ISIN, no account id.** `FX Rate` = units of the row
+  currency per 1 € → `eur = amount / fxRate` (checked against EURUSD history).
+- **Types** (`revolutKind`): `BUY/SELL - MARKET|LIMIT|STOP`, `STOCK SPLIT` (quantity = shares
+  *added*, cost unchanged), `DIVIDEND`, `DIVIDEND TAX (CORRECTION)`, `CASH TOP-UP`,
+  `CASH WITHDRAWAL`, `CUSTODY FEE`, `STOCKS PROMOTION REWARD`, `TRANSFER FROM REVOLUT …` (entity
+  migration: no-op). Anything else is **skipped and shown in the preview, never guessed**. The
+  cash sign is derived from the type (`cashEffect`), not from the file (buys are positive there).
+- **Ledger = source of truth**: rows become `InvestmentOp`s in `store.investmentOps` (exported,
+  imported, reset, deleted with the account). After every import the whole account is rebuilt from
+  the ledger (`replayLedger` → `buildRevolutAccount` → `persistExternalAccounts`): PRU = weighted
+  average cost **in € at each buy's FX rate** (sells don't change it), cash per currency (negative
+  → clamped to 0 + warning: incomplete statement), deposits / withdrawals / dividends as cash flows
+  with `cashFlowsSince` = first ledger day (the ledger is complete, so stale imported flows go).
+- **No duplicates — two independent mechanisms, keep both**:
+  1. `externalId` = `opFingerprint` (timestamp|type|ticker|qty|amount|currency, numbers
+     canonicalised), `#n` for strictly identical rows (they share a timestamp, so every export
+     holding one holds all → stable numbering);
+  2. **window replacement**: `mergeInvestmentOps` replaces the account's ops inside the file's
+     window `[first; last] ± 1 s` (`fileWindow`). The margin matters: an export that rounds times
+     moves edge rows by < 1 s, and without it the old edge row survives next to the new one (a test
+     covers it). Ops outside the window are kept, so overlapping / partial files merge.
+- Holdings: `symbol` = ticker, `priceSource: 'yahoo'`, `sourceKey: 'revolut:<ticker>'`,
+  `priceIsEstimate` (the last trade price is only a fallback; a refreshed Yahoo price on the
+  existing line is kept). Connection provider `revolut` is **import-only**
+  (`IMPORT_ONLY_PROVIDERS`: skipped by `syncAllConnections`, `syncConnection` throws). Each import
+  targets a chosen account (`revolut-csv-<uid>` externalId), so several Revolut accounts work.
+- The screen works on web too (`<input type=file>`; `File.pickFileAsync` on native).
+- **Two Revolut files, one screen** (`parseRevolutFile` dispatches): the stock statement's headers
+  are English whatever the app language (as other open-source parsers note); the *consolidated
+  statement* (« Relevé consolidé ») is localized and has no stock transactions (its « Investment
+  Services » section only summarises). `isConsolidatedStatement` spots it (`---------` separators +
+  an `Investment Services` section title); `parseRevolutCsv` alone still throws
+  `errors.rv_releve_consolide` for it. Don't add guessed localized labels: only labels seen in a
+  real export (French verified 2026-12; English ones in `revolutConsolidated.ts` are unverified).
+
+## Revolut consolidated statement (`src/lib/imports/revolutConsolidated.ts`)
+- Sections `<Product> Récapitulatifs` / `<Product> Relevés de transactions` (`Summaries` /
+  `Transaction statements`), split by `---------` rows; an account block starts with a one-cell row
+  `<title> (<ISO currency>)`. Products: `Comptes courants` → `courant`, `Fonds monétaires flexibles`
+  → `livret`; any other product is listed in `skippedProducts` (warning), never guessed, and dated
+  rows of `Investment Services` are counted (`investmentRows`) to say they are not imported.
+- Read per account: closing balance (`Solde de clôture`: € cell then native cell), joint-account
+  share (first `Responsabilité`, → `ownershipPct`), fund ISIN, end-of-day balance history from the
+  **first** `Solde` column (the € one for foreign-currency accounts), and the fund's net interest
+  (`Rendement net distribué et retiré` → `interest` cash flows with the ISIN). Dates are localized
+  (`1 janv. 2026`, `parseStatementDate`), amounts `4 914,73€` / `90,00 CHF` go through `parseNumber`.
+- No duplicates: account `externalId` = `revolut-conso:<product>:<title>`; one snapshot per day
+  (`recordSnapshot` overwrites the day); interest merged with `mergeCashFlows(…, since, until)`
+  over the table's date range (`until` exists for this: an older file must not purge later flows);
+  `Account.importedThrough` = last day of the newest imported statement — an older statement adds
+  history but doesn't replace `cashBalance`. User edits (name, type, `ownershipPct`) are kept.
+- Currencies the app doesn't handle (GBP, EGP…) are kept in € (`closingEur`). Current accounts are
+  unticked by default when an Enable Banking connection exists (they'd be counted twice), as are
+  accounts with no balance and no transaction (`defaultSelection`).
+
+## Connector holdings are updated in place (`persistExternalAccounts`)
+Lines are matched to the existing ones by `holdingMatchKey` (`sourceKey` → ISIN → symbol → name)
+and updated **in place** (same id): classification (`sectorWeights`, `countryWeights`,
+`topHoldings`, cooldown), the user's name and — for `sourceKey` lines — a hand-corrected ticker
+survive a resync. Only lines gone at the provider are deleted. Don't go back to
+delete-and-recreate: every sync used to wipe the Diversification data until reclassification.
+
 ### Trade Republic: timeline history & PEA utilization
 Requests derived from the web bundle, **responses checked against a real account** (2026-11):
 - REST, same cookies/headers as `/api/v2/auth/account`: `GET /api/v2/timeline/transactions`
@@ -633,7 +787,7 @@ Trade Republic (`INTERACTIVE_PROVIDERS`, `errors.bb_2fa_requise` from `runConnec
 - Trade Republic keeps its own hand-written logs (redacted bodies, WebSocket frames, timeline
   `trGetJson`) on bare `fetch`; don't wrap it too or every call shows twice. Don't add a `logDebug('GET …')` next to a
   `tracedFetch` either. Tags: `fx`, `immobilier` (FRED index, geocoding, DVF), `yahoo`, `justetf`,
-  `coingecko`, `binance`, `kraken`, `enablebanking`, `aiCounsel` (Yahoo charts), `gemini`.
+  `coingecko`, `binance`, `kraken`, `enablebanking`, `aiCounsel` (Yahoo charts), `gemini`, `fortuneo`.
 
 ## Demo data & README screenshots (`demo/`, `docs/screenshots/`)
 - `demo/generate-demo-data.mjs` writes `demo/demo-data.json` in the **backup format** (`AppData`
