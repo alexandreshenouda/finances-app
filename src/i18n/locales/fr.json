@@ -672,6 +672,7 @@
     "rvc_actions_non_importees": "{{count}} opérations « Investment Services » ne sont pas importées depuis ce relevé : pour les actions, importez le relevé du compte Actions.",
     "ft_sms_requis": "Fortuneo demande un code SMS à chaque connexion : utilisez le bouton Reconnecter.",
     "ft_http": "Fortuneo : erreur HTTP {{status}}",
+    "ft_requete_refusee": "Fortuneo a refusé la requête {{operation}} : {{message}}",
     "ft_format_inattendu": "Fortuneo : réponse dans un format inattendu (voir le journal de debug)",
     "ft_session_introuvable": "Fortuneo n'a pas ouvert de session de connexion (session_id absent) — voir le journal de debug",
     "ft_identifiants_refuses": "Identifiant ou mot de passe Fortuneo refusé",

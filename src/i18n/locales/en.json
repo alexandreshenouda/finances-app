@@ -672,6 +672,7 @@
     "rvc_actions_non_importees": "{{count}} \"Investment Services\" transactions are not imported from this statement: for stocks, import the stocks account statement.",
     "ft_sms_requis": "Fortuneo asks for an SMS code at every login: use the Reconnect button.",
     "ft_http": "Fortuneo: HTTP error {{status}}",
+    "ft_requete_refusee": "Fortuneo rejected the {{operation}} request: {{message}}",
     "ft_format_inattendu": "Fortuneo: unexpected response format (see the debug log)",
     "ft_session_introuvable": "Fortuneo did not open a login session (no session_id) — see the debug log",
     "ft_identifiants_refuses": "Fortuneo login or password rejected",

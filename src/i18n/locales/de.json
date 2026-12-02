@@ -672,6 +672,7 @@
     "rvc_actions_non_importees": "{{count}} „Investment Services“-Transaktionen werden aus diesem Auszug nicht importiert: Für Aktien den Auszug des Aktienkontos importieren.",
     "ft_sms_requis": "Fortuneo verlangt bei jeder Anmeldung einen SMS-Code: Nutzen Sie die Schaltfläche Erneut verbinden.",
     "ft_http": "Fortuneo: HTTP-Fehler {{status}}",
+    "ft_requete_refusee": "Fortuneo hat die Anfrage {{operation}} abgelehnt: {{message}}",
     "ft_format_inattendu": "Fortuneo: unerwartetes Antwortformat (siehe Debug-Protokoll)",
     "ft_session_introuvable": "Fortuneo hat keine Anmeldesitzung geöffnet (keine session_id) — siehe Debug-Protokoll",
     "ft_identifiants_refuses": "Fortuneo-Kennung oder Passwort abgelehnt",

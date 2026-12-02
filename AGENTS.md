@@ -392,8 +392,14 @@ credentials — use `tools/fortuneo-probe.mjs` on a real account (it prints resp
 - Accounts: `POST /account-items-bff/graphql`, query `Equipment` (`financialPortfolio.
   {lifeInsurance, retirementSavingsPlan, shareSavingsPlan, ordinarySecurities, cash}`,
   `banking.{current, savings}`; each `accounts { id label accountNumber type { value } balance }`).
-  The web query uses `@defer`; ours doesn't (plain JSON). If the `...Acc` fragment is rejected,
-  the inline variant is retried. Loans and external accounts are skipped.
+  The web query uses `@defer`; ours doesn't (plain JSON). Fields are written **inline in every
+  group, no fragment** — the exact shape the probe validated. A first version used a guessed
+  `fragment Acc on Account`: the schema has no such type, and the server answers a GraphQL
+  validation error with **HTTP 400** + `errors` (not 200), so every sync died on "HTTP 400" and
+  the "retry without fragment" fallback never ran. Don't put back a fragment or any field the
+  web bundle doesn't send. `graphql()` logs the `errors[].message` of any response and throws
+  `errors.ft_requete_refusee` with the first one (400, or 200 with `data: null`); partial
+  errors with data are only logged. Loans and external accounts are skipped.
 - Life insurance / PER: `GET /life-insurance/v1/accounts/{id}` → `estimatedBalance`,
   `paymentsCumulativeAmount`, `contractsFinancialInstrumentsList[]` (`valued`, `unitsNumber`,
   `unitCostPrice`, `estimatedBalance`, `financialInstrument { isinCode, netAssetValue,

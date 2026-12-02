@@ -381,28 +381,29 @@ export interface FtAccount {
   currency?: string;
 }
 
+/** Champs lus sur chaque compte (ceux du client web, sans ses `@defer`). */
+const ACCOUNT_FIELDS = 'id label accountNumber type { label value } balance { amount currency }';
+
+/**
+ * Requête `Equipment`, champs écrits en ligne pour chaque groupe — exactement la forme validée
+ * sur un vrai compte par `tools/fortuneo-probe.mjs`. Pas de fragment : le schéma ne connaît pas
+ * de type `Account` et un fragment au type deviné fait rejeter toute la requête (HTTP 400).
+ */
 export const EQUIPMENT_QUERY = `query Equipment {
   equipment {
     financialPortfolio {
-      lifeInsurance { accounts { ...Acc } }
-      retirementSavingsPlan { accounts { ...Acc } }
-      shareSavingsPlan { accounts { ...Acc } }
-      ordinarySecurities { accounts { ...Acc } }
-      cash { accounts { ...Acc } }
+      lifeInsurance { accounts { ${ACCOUNT_FIELDS} } }
+      retirementSavingsPlan { accounts { ${ACCOUNT_FIELDS} } }
+      shareSavingsPlan { accounts { ${ACCOUNT_FIELDS} } }
+      ordinarySecurities { accounts { ${ACCOUNT_FIELDS} } }
+      cash { accounts { ${ACCOUNT_FIELDS} } }
     }
     banking {
-      current { accounts { ...Acc } }
-      savings { accounts { ...Acc } }
+      current { accounts { ${ACCOUNT_FIELDS} } }
+      savings { accounts { ${ACCOUNT_FIELDS} } }
     }
   }
-}
-fragment Acc on Account { id label accountNumber type { label value } balance { amount currency } }`;
-
-/** Requête sans fragment, au cas où le schéma ne nomme pas le type `Account`. */
-export const EQUIPMENT_QUERY_INLINE = EQUIPMENT_QUERY.replace(/\{ \.\.\.Acc \}/g, '{ id label accountNumber type { label value } balance { amount currency } }').replace(
-  /\nfragment Acc[^\n]*$/,
-  ''
-);
+}`;
 
 const GROUP_PATHS: [FtGroup, string, string][] = [
   ['lifeInsurance', 'financialPortfolio', 'lifeInsurance'],
@@ -635,6 +636,17 @@ async function getJson(session: FtSession, path: string): Promise<any> {
   return res.json();
 }
 
+/** Messages d'erreur GraphQL d'une réponse (`errors[].message`), vides s'il n'y en a pas. */
+export function graphqlErrors(json: any): string[] {
+  if (!Array.isArray(json?.errors)) return [];
+  return json.errors.map((e: any) => String(e?.message ?? JSON.stringify(e)));
+}
+
+/**
+ * Appel GraphQL `account-items-bff`. Le serveur répond **HTTP 400** à une requête qu'il refuse
+ * (validation du schéma) avec les raisons dans `errors` : elles sont journalisées et remontées
+ * telles quelles, sinon l'erreur se résume à « HTTP 400 » et la cause reste invisible.
+ */
 async function graphql(session: FtSession, query: string, variables?: Record<string, unknown>): Promise<any> {
   const name = /(?:query|mutation)\s+(\w+)/.exec(query)?.[1];
   const res = await session.fetch('/account-items-bff/graphql', {
@@ -643,8 +655,16 @@ async function graphql(session: FtSession, query: string, variables?: Record<str
     body: JSON.stringify({ operationName: name, query, variables: variables ?? {} }),
   });
   if (res.status === 401 || res.status === 403) throw new Error(i18next.t('errors.ft_session_expiree'));
-  if (!res.ok) throw new Error(i18next.t('errors.ft_http', { status: res.status }));
-  return res.json();
+  const json = await res.json().catch(() => null);
+  const errors = graphqlErrors(json);
+  if (errors.length > 0) logDebugError(TAG, `GraphQL ${name ?? '?'} : ${errors.length} erreur(s)`, errors.join('\n').slice(0, 2000));
+  if (!res.ok || json?.data == null) {
+    if (errors.length > 0) {
+      throw new Error(i18next.t('errors.ft_requete_refusee', { operation: name ?? '?', message: errors[0].slice(0, 200) }));
+    }
+    if (!res.ok) throw new Error(i18next.t('errors.ft_http', { status: res.status }));
+  }
+  return json;
 }
 
 const ASSOCIATED_CASH_QUERY = `query getAssociatedCashAccount($accountId: String!) {
@@ -663,12 +683,7 @@ export interface FtSnapshot {
 /** Liste des comptes, puis détail des assurances-vie et des comptes-titres. */
 export async function ftFetchPortfolio(session: FtSession): Promise<FtSnapshot> {
   const warnings: string[] = [];
-  let eq = await graphql(session, EQUIPMENT_QUERY);
-  if (!eq?.data?.equipment && Array.isArray(eq?.errors)) {
-    logDebugError(TAG, 'Equipment (fragment) refusé, requête sans fragment', JSON.stringify(eq.errors).slice(0, 500));
-    eq = await graphql(session, EQUIPMENT_QUERY_INLINE);
-  }
-  const accounts = parseEquipment(eq);
+  const accounts = parseEquipment(await graphql(session, EQUIPMENT_QUERY));
   logDebug(TAG, `Equipment : ${accounts.length} compte(s)`, accounts.map((a) => `${a.group}/${a.typeValue ?? '?'}`).join(', '));
 
   const life: Record<string, FtLifeInsurance> = {};
