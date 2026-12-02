@@ -553,7 +553,8 @@
     "gemini_supprimer_confirm": "Der Google Gemini API-Schlüssel wird aus dem sicheren Gerätespeicher gelöscht.",
     "ajouter_note": "Enable Banking (kostenlos, private Nutzung) deckt Girokonten über PSD2 ab: französische Banken und Revolut über Litauen. PEA, Wertpapier- und Lebensversicherungskonten werden nicht von Banking-APIs abgedeckt: verfolgen Sie sie manuell mit automatischen Kursen.\n\nTrade Republic nutzt eine inoffizielle API (nur Android, 2FA bei jeder Synchronisierung).\n\nRevolut Invest (Aktien): CSV-Kontoauszug importieren, ohne Zugangsdaten.",
     "importer_releve": "Kontoauszug importieren",
-    "revolut_bouton": "Revolut Invest (CSV-Kontoauszug importieren)"
+    "revolut_bouton": "Revolut Invest (CSV-Kontoauszug importieren)",
+    "ft_bouton": "Fortuneo (SMS)"
   },
   "connectionForm": {
     "aide_kraken": "Erstellen Sie einen API-Schlüssel auf kraken.com → Settings → API nur mit der Berechtigung „Query Funds“.",
@@ -572,7 +573,8 @@
     "kraken": "Kraken",
     "enablebanking": "Enable Banking (EU-Banken)",
     "traderepublic": "Trade Republic",
-    "revolut": "Revolut (CSV-Import)"
+    "revolut": "Revolut (CSV-Import)",
+    "fortuneo": "Fortuneo"
   },
   "backup": {
     "title": "Sicherung",
@@ -665,7 +667,22 @@
     "rv_especes_negatives": "Berechneter {{currency}}-Barbestand negativ ({{amount}}): unvollständiger Auszug, auf 0 gesetzt.",
     "rv_releve_consolide": "Diese Datei ist Revoluts konsolidierter Kontoauszug (Girokonten, Geldmarktfonds…), nicht der Auszug des Aktienkontos. In der Revolut-App: Investieren → Mehr → Dokumente → Aktien → Kontoauszug → Format CSV.",
     "rvc_produits_ignores": "Nicht unterstützte Produkte, übersprungen: {{products}}.",
-    "rvc_actions_non_importees": "{{count}} „Investment Services“-Transaktionen werden aus diesem Auszug nicht importiert: Für Aktien den Auszug des Aktienkontos importieren."
+    "rvc_actions_non_importees": "{{count}} „Investment Services“-Transaktionen werden aus diesem Auszug nicht importiert: Für Aktien den Auszug des Aktienkontos importieren.",
+    "ft_sms_requis": "Fortuneo verlangt bei jeder Anmeldung einen SMS-Code: Nutzen Sie die Schaltfläche Erneut verbinden.",
+    "ft_http": "Fortuneo: HTTP-Fehler {{status}}",
+    "ft_format_inattendu": "Fortuneo: unerwartetes Antwortformat (siehe Debug-Protokoll)",
+    "ft_session_introuvable": "Fortuneo hat keine Anmeldesitzung geöffnet (keine session_id) — siehe Debug-Protokoll",
+    "ft_identifiants_refuses": "Fortuneo-Kennung oder Passwort abgelehnt",
+    "ft_mot_de_passe_expire": "Fortuneo-Passwort abgelaufen: Ändern Sie es auf der Fortuneo-Website und versuchen Sie es erneut",
+    "ft_empreinte_requise": "Fortuneo verlangt einen Geräte-Fingerabdruck, den dieser Connector nicht erzeugen kann (siehe Debug-Protokoll)",
+    "ft_session_expiree": "Fortuneo-Sitzung abgelaufen: Melden Sie sich erneut an",
+    "ft_connexion_http": "Fortuneo-Anmeldung abgelehnt (HTTP {{status}}, {{code}})",
+    "ft_aucun_telephone": "Bei Fortuneo ist kein Telefon für den SMS-Code hinterlegt: Fügen Sie eines auf der Fortuneo-Website hinzu",
+    "ft_envoi_sms": "SMS-Code konnte nicht gesendet werden (HTTP {{status}})",
+    "ft_code_refuse": "SMS-Code abgelehnt oder abgelaufen",
+    "ft_positions_ignorees_one": "{{account}}: {{count}} nicht erkannte Position übersprungen (siehe Debug-Protokoll)",
+    "ft_positions_ignorees_other": "{{account}}: {{count}} nicht erkannte Positionen übersprungen (siehe Debug-Protokoll)",
+    "ft_detail_indisponible": "{{account}} nicht aktualisiert: {{message}}"
   },
   "objectives": {
     "a_epargner": "{{amount}}/Monat sparen",
@@ -1475,5 +1492,31 @@
     "conso_quote_part": "Anteil {{pct}} %",
     "conso_deja_importe": "bereits importiert (wird aktualisiert)",
     "conso_termine": "{{count}} Konten aus dem konsolidierten Auszug aktualisiert."
+  },
+  "ftConnect": {
+    "avertissement": "Inoffizieller Connector (Reverse Engineering des Web-Kundenbereichs). Er kann jederzeit aufhören zu funktionieren und läuft nur in der Android-App. Fortuneo sendet bei jeder Synchronisierung einen SMS-Code. Nutzung auf eigene Verantwortung.",
+    "indisponible_web": "Im Browser nicht verfügbar (CORS und Sitzungs-Cookies). Öffnen Sie die Android-App.",
+    "identifiant": "Fortuneo-Kundenkennung",
+    "mot_de_passe": "Passwort",
+    "memoriser": "Kennung und Passwort speichern (verschlüsselt auf dem Gerät)",
+    "se_connecter": "Anmelden",
+    "etape_login": "Verbindung zu Fortuneo…",
+    "sms_envoye": "Code per SMS an {{phone}} gesendet.",
+    "code_sms": "Per SMS erhaltener Code",
+    "valider_code": "Code bestätigen",
+    "renvoyer_sms": "SMS erneut senden",
+    "sms_renvoye_titre": "SMS erneut gesendet",
+    "sms_renvoye_texte": "Ein neuer Code wurde gesendet.",
+    "etape_recuperation": "Angemeldet — Konten, Verträge und Positionen werden abgerufen…",
+    "comptes_titre": "Zu verfolgende Konten",
+    "comptes_note": "Nicht angehakte Konten werden nicht importiert (und bei späteren Synchronisierungen nicht aktualisiert).",
+    "comptes_eb_note": "Eine Enable-Banking-Verbindung deckt Ihre Fortuneo-Konten bereits ab: Giro- und Sparkonten sind standardmäßig abgewählt, um Duplikate zu vermeiden.",
+    "importer": "Auswahl importieren",
+    "aucun_compte": "Kein Fortuneo-Konto abgerufen (siehe Debug-Protokoll)",
+    "connecte_titre": "Fortuneo verbunden",
+    "import_ok": "{{accounts}} Konto/Konten importiert: {{positions}} Position(en).",
+    "import_avertissements": "Import abgeschlossen. Hinweise: {{warnings}}",
+    "connexion_impossible": "Anmeldung fehlgeschlagen",
+    "echec": "Fehlgeschlagen"
   }
 }

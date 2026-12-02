@@ -86,8 +86,9 @@ export function formatLogEntries(entries: LogEntry[]): string {
     .join('\n\n');
 }
 
-/** Paramètres d'URL porteurs d'un secret (clé Gemini, signature Binance…). */
-const SECRET_PARAMS = /([?&](?:key|apikey|api_key|signature|token|access_token)=)[^&#]*/gi;
+/** Paramètres d'URL porteurs d'un secret (clé Gemini, signature Binance, code / session OAuth Fortuneo…). */
+const SECRET_PARAMS =
+  /([?&#](?:key|apikey|api_key|signature|token|access_token|code_verifier|code_challenge|session_id|client_id)=)[^&#]*/gi;
 
 /** URL sans ses secrets, pour qu'un journal copié/partagé ne divulgue aucune clé. */
 export function redactUrl(url: string): string {

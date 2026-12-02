@@ -553,7 +553,8 @@
     "gemini_supprimer_confirm": "La clé API Google Gemini sera effacée du stockage sécurisé de l'appareil.",
     "ajouter_note": "Enable Banking (gratuit, usage personnel) couvre les comptes courants via DSP2 : banques françaises, et Revolut via la Lituanie. Les PEA, CTO et assurances vie ne sont pas couverts par les API bancaires : suivez-les en manuel avec cours automatiques.\n\nTrade Republic utilise une API non officielle (Android uniquement, 2FA à chaque synchro).\n\nRevolut Invest (actions) : importez le relevé CSV, sans identifiants.",
     "importer_releve": "Importer un relevé",
-    "revolut_bouton": "Revolut Invest (import du relevé CSV)"
+    "revolut_bouton": "Revolut Invest (import du relevé CSV)",
+    "ft_bouton": "Fortuneo (SMS)"
   },
   "connectionForm": {
     "aide_kraken": "Créez une clé API sur kraken.com → Settings → API avec la seule permission « Query Funds ».",
@@ -572,7 +573,8 @@
     "kraken": "Kraken",
     "enablebanking": "Enable Banking (banques UE)",
     "traderepublic": "Trade Republic",
-    "revolut": "Revolut (import CSV)"
+    "revolut": "Revolut (import CSV)",
+    "fortuneo": "Fortuneo"
   },
   "backup": {
     "title": "Sauvegarde",
@@ -665,7 +667,22 @@
     "rv_especes_negatives": "Liquidités {{currency}} recalculées négatives ({{amount}}) : relevé incomplet, ramenées à 0.",
     "rv_releve_consolide": "Ce fichier est le « relevé consolidé » Revolut (comptes courants, fonds monétaires…), pas le relevé du compte Actions. Dans l'app Revolut : Investir → Plus → Documents → Actions → Relevé de compte → format CSV.",
     "rvc_produits_ignores": "Produits non pris en charge, ignorés : {{products}}.",
-    "rvc_actions_non_importees": "{{count}} opérations « Investment Services » ne sont pas importées depuis ce relevé : pour les actions, importez le relevé du compte Actions."
+    "rvc_actions_non_importees": "{{count}} opérations « Investment Services » ne sont pas importées depuis ce relevé : pour les actions, importez le relevé du compte Actions.",
+    "ft_sms_requis": "Fortuneo demande un code SMS à chaque connexion : utilisez le bouton Reconnecter.",
+    "ft_http": "Fortuneo : erreur HTTP {{status}}",
+    "ft_format_inattendu": "Fortuneo : réponse dans un format inattendu (voir le journal de debug)",
+    "ft_session_introuvable": "Fortuneo n'a pas ouvert de session de connexion (session_id absent) — voir le journal de debug",
+    "ft_identifiants_refuses": "Identifiant ou mot de passe Fortuneo refusé",
+    "ft_mot_de_passe_expire": "Mot de passe Fortuneo expiré : changez-le sur le site Fortuneo puis réessayez",
+    "ft_empreinte_requise": "Fortuneo exige une empreinte d'appareil que ce connecteur ne sait pas produire (voir le journal de debug)",
+    "ft_session_expiree": "Session Fortuneo expirée : reconnectez-vous",
+    "ft_connexion_http": "Connexion Fortuneo refusée (HTTP {{status}}, {{code}})",
+    "ft_aucun_telephone": "Aucun téléphone enregistré chez Fortuneo pour recevoir le code SMS : ajoutez-en un sur le site Fortuneo",
+    "ft_envoi_sms": "Envoi du code SMS impossible (HTTP {{status}})",
+    "ft_code_refuse": "Code SMS refusé ou expiré",
+    "ft_positions_ignorees_one": "{{account}} : {{count}} position non reconnue ignorée (voir le journal de debug)",
+    "ft_positions_ignorees_other": "{{account}} : {{count}} positions non reconnues ignorées (voir le journal de debug)",
+    "ft_detail_indisponible": "{{account}} non mis à jour : {{message}}"
   },
   "objectives": {
     "a_epargner": "À épargner {{amount}}/mois",
@@ -1475,5 +1492,31 @@
     "conso_quote_part": "quote-part {{pct}} %",
     "conso_deja_importe": "déjà importé (mis à jour)",
     "conso_termine": "{{count}} comptes mis à jour depuis le relevé consolidé."
+  },
+  "ftConnect": {
+    "avertissement": "Connecteur non officiel (rétro-ingénierie de l'espace client web). Il peut cesser de fonctionner à tout moment et ne fonctionne que dans l'app Android. Fortuneo envoie un code SMS à chaque synchronisation. Utilisez-le en connaissance de cause.",
+    "indisponible_web": "Indisponible dans le navigateur (CORS et cookies de session). Ouvrez l'app Android.",
+    "identifiant": "Identifiant client Fortuneo",
+    "mot_de_passe": "Mot de passe",
+    "memoriser": "Mémoriser l'identifiant et le mot de passe (chiffrés sur l'appareil)",
+    "se_connecter": "Se connecter",
+    "etape_login": "Connexion à Fortuneo…",
+    "sms_envoye": "Code envoyé par SMS au {{phone}}.",
+    "code_sms": "Code reçu par SMS",
+    "valider_code": "Valider le code",
+    "renvoyer_sms": "Renvoyer le SMS",
+    "sms_renvoye_titre": "SMS renvoyé",
+    "sms_renvoye_texte": "Un nouveau code vient d'être envoyé.",
+    "etape_recuperation": "Connecté — récupération des comptes, contrats et positions…",
+    "comptes_titre": "Comptes à suivre",
+    "comptes_note": "Les comptes décochés ne sont pas importés (ni mis à jour aux prochaines synchronisations).",
+    "comptes_eb_note": "Une connexion Enable Banking couvre déjà vos comptes Fortuneo : comptes courants et livrets décochés par défaut pour éviter les doublons.",
+    "importer": "Importer la sélection",
+    "aucun_compte": "Aucun compte Fortuneo récupéré (voir le journal de debug)",
+    "connecte_titre": "Fortuneo connecté",
+    "import_ok": "{{accounts}} compte(s) importé(s) : {{positions}} position(s).",
+    "import_avertissements": "Import terminé. Remarques : {{warnings}}",
+    "connexion_impossible": "Connexion impossible",
+    "echec": "Échec"
   }
 }

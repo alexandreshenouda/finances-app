@@ -263,12 +263,21 @@ describe('import Revolut', () => {
   });
 });
 
+describe('Fortuneo', () => {
+  it('refuse la synchronisation silencieuse (code SMS à chaque connexion)', async () => {
+    const conn = connection('fortuneo');
+    await expect(syncConnection(conn.id)).rejects.toThrow(/code SMS/);
+    expect(S().connections.find((c) => c.id === conn.id)?.lastError).toMatch(/Reconnecter/);
+  });
+});
+
 describe('syncAllConnections', () => {
   it('ignore les connexions interactives et n’échoue pas globalement', async () => {
-    expect(INTERACTIVE_PROVIDERS).toEqual(['traderepublic']);
+    expect(INTERACTIVE_PROVIDERS).toEqual(['traderepublic', 'fortuneo']);
     const ok = connection('binance', 'Mon Binance');
     connection('kraken', 'Mon Kraken'); // pas d'identifiants
     connection('traderepublic', 'Mon TR');
+    connection('fortuneo', 'Mon Fortuneo'); // code SMS à chaque connexion : jamais en silence
     connection('revolut', 'Mon Revolut'); // import CSV seulement : jamais synchronisé
     await setSecret(connectionSecretKey(ok.id), JSON.stringify({ apiKey: 'k', apiSecret: 's' }));
     mockFetch([

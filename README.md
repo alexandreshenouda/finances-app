@@ -271,6 +271,17 @@ fictif. Thème **Or** (par défaut) :
   valorisées en EUR. Android uniquement, à utiliser en connaissance de cause (voir plus bas).
   L'écran de connexion affiche un indicateur d'attente pour chaque étape (connexion, approbation
   dans l'app TR, récupération du portefeuille) jusqu'au message de fin de synchro.
+- **Fortuneo** : API *non officielle* (celle de l'espace client web), dans **Paramètres →
+  Connexions → « Fortuneo (SMS) »**. Identifiant + mot de passe, puis le **code SMS** que Fortuneo
+  envoie à chaque connexion ; on choisit ensuite les comptes à suivre. Remontent : comptes courants
+  et livrets (soldes), **assurance-vie / PER** (unités de compte avec ISIN, parts et PRU ; fonds
+  euros en liquidités) et **PEA / compte-titres** (positions avec PRU, compte espèces rattaché).
+  Les titres cotés suivent ensuite les cours Yahoo entre deux connexions. Si une connexion Enable
+  Banking couvre déjà vos comptes Fortuneo, courant et livrets sont décochés par défaut (pas de
+  doublon). Android uniquement ; pas de synchro silencieuse. Connexion (SMS compris), comptes
+  courants et livrets sont vérifiés sur un compte réel ; l'assurance-vie et les positions PEA/CTO
+  ne le sont pas encore : `node tools/fortuneo-probe.mjs` (sur votre compte, saisie masquée,
+  n'affiche que la structure des réponses) sert à les confirmer.
 - **Revolut Invest (import CSV)** : Revolut n'a pas d'API pour ses comptes-titres. Dans
   **Paramètres → Connexions → « Revolut Invest (import du relevé CSV) »**, importez le relevé de
   compte exporté depuis l'app Revolut (*Investir → Plus → Documents → Actions → Relevé de compte
@@ -641,12 +652,13 @@ src/
     portfolio.ts       valorisation comptes + construction des séries temporelles
     realestate.ts      estimation des biens, amortissement des crédits (constant/paliers)
     prices/            Yahoo Finance, CoinGecko, JustETF scraper (ETFs & actions) & indice INSEE
-    connectors/        Binance, Kraken, Enable Banking (JWT RS256), Trade Republic
+    connectors/        Binance, Kraken, Enable Banking (JWT RS256), Trade Republic, Fortuneo (OAuth PKCE + SMS)
     imports/           relevés CSV Revolut : compte Actions (journal, PRU) et relevé consolidé
 
 test/                  tests unitaires Vitest des calculs (voir « Tests »), + bouchons
                        des modules natifs dans test/stubs/
 demo/                  générateur du jeu de données fictif + le fichier importable
+tools/                 fortuneo-probe.mjs : sonde à lancer sur son propre compte Fortuneo
 docs/screenshots/      captures du README (or/ et classique/)
 ```
 
@@ -669,7 +681,9 @@ est dérivée sans stocker de snapshots. Aucun serveur tiers autre que les API o
   (« restricted production ») limité à **vos propres comptes** — exactement le cas d'usage ici.
   Revolut, Fortuneo et BoursoBank n'exposent **pas** d'API directe pour les particuliers (DSP2
   réservé aux prestataires agréés) : on passe donc par Enable Banking (Revolut = entité
-  lituanienne, Fortuneo et BoursoBank = France). Pour les **actions Revolut**, le relevé CSV est
+  lituanienne, Fortuneo et BoursoBank = France). Pour l'**assurance-vie et le PEA Fortuneo**, hors
+  DSP2, le connecteur Fortuneo reprend l'API JSON de l'espace client web (code SMS à chaque
+  connexion, Android uniquement, peut casser si Fortuneo la change). Pour les **actions Revolut**, le relevé CSV est
   la seule source exploitable (les clients non officiels de l'app Revolut sont abandonnés et font
   signaler le compte) : d'où l'import de fichier plutôt qu'une synchro.
 - **Trade Republic** n'a aucune API officielle : le connecteur reprend le protocole non officiel
@@ -678,7 +692,7 @@ est dérivée sans stocker de snapshots. Aucun serveur tiers autre que les API o
   et **peut casser** si Trade Republic change son protocole ou active son pare-feu applicatif.
 - **Yuh** (néobanque suisse) est hors périmètre DSP2 et n'expose pas d'API personnelle : suivi
   manuel uniquement.
-- **CORS** : dans un navigateur, les API Binance, Kraken, Yahoo, Enable Banking et Trade Republic
+- **CORS** : dans un navigateur, les API Binance, Kraken, Yahoo, Enable Banking, Trade Republic et Fortuneo
   refusent les appels cross-origin. Ces fonctions marchent dans les apps natives (**Android**,
   **iOS** — pas de CORS en natif ; Trade Republic reste toutefois Android uniquement). Sur le web,
   le suivi manuel et CoinGecko fonctionnent.
