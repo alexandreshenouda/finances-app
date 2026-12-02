@@ -2,6 +2,15 @@ const { getDefaultConfig } = require('expo/metro-config');
 
 const config = getDefaultConfig(__dirname);
 
+// Worktrees of parallel Claude Code sessions (.claude/worktrees/*, each with its own node_modules):
+// Metro must neither bundle nor watch them — watching them exhausts the inotify limit (ENOSPC).
+const WORKTREES = /[/\\]\.claude[/\\]worktrees[/\\].*/;
+const previousBlockList = config.resolver.blockList;
+config.resolver.blockList = [
+  ...(Array.isArray(previousBlockList) ? previousBlockList : previousBlockList ? [previousBlockList] : []),
+  WORKTREES,
+];
+
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 

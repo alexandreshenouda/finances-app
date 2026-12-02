@@ -271,6 +271,24 @@ fictif. Thème **Or** (par défaut) :
   valorisées en EUR. Android uniquement, à utiliser en connaissance de cause (voir plus bas).
   L'écran de connexion affiche un indicateur d'attente pour chaque étape (connexion, approbation
   dans l'app TR, récupération du portefeuille) jusqu'au message de fin de synchro.
+- **Revolut Invest (import CSV)** : Revolut n'a pas d'API pour ses comptes-titres. Dans
+  **Paramètres → Connexions → « Revolut Invest (import du relevé CSV) »**, importez le relevé de
+  compte exporté depuis l'app Revolut (*Investir → Plus → Documents → Actions → Relevé de compte
+  → CSV → Depuis le début*). Positions et PRU (en €, au taux de change de chaque achat),
+  liquidités, versements, retraits et dividendes en sont recalculés ; les cours suivent ensuite
+  Yahoo. **Ré-importer ne crée jamais de doublon** : un relevé remplace les opérations déjà
+  importées sur sa période et garde les autres, donc on peut ré-importer le même fichier, un
+  relevé plus récent ou une période qui chevauche la précédente. Un aperçu (opérations nouvelles /
+  déjà importées / retirées, types ignorés, positions obtenues) s'affiche avant l'écriture. Fonctionne
+  aussi sur le web (aucun appel réseau). Attention : c'est le relevé du compte **Actions** qu'il
+  faut exporter, pas le « relevé consolidé » de tous les comptes (qui ne contient pas les
+  opérations sur actions).
+- **Revolut — relevé consolidé (import CSV)** : le même écran accepte le relevé consolidé exporté en
+  français (tous comptes). Chaque compte trouvé (comptes courants, y compris en CHF ou joints avec
+  leur quote-part, et fonds monétaire flexible) est proposé à cocher ; l'import écrit son solde, son
+  historique de soldes de fin de journée (courbes) et les intérêts nets du fonds. Ré-importer met à
+  jour sans doublon, et un relevé plus ancien complète l'historique sans écraser le solde actuel.
+  Les comptes courants déjà suivis par Enable Banking sont décochés par défaut.
 - **Snapshots quotidiens** : chaque mise à jour (cours, synchro ou saisie) enregistre au plus un
   point par jour et par compte ; les courbes se construisent à partir de ces points (report de la
   dernière valeur connue pour les comptes non mis à jour). Le snapshot du jour porte aussi la
@@ -614,7 +632,8 @@ src/
                        classification (JustETF / Yahoo / CoinGecko / référence locale).
   components/          sections/ (rubriques des onglets Patrimoine et Analyse), LineChart (SVG), StockCounselView, AllocationBar, PieChart, ProgressBar, ThemedDialog, primitives UI
   lib/
-    types.ts           modèle : Account, Holding, Snapshot, Connection, Property, Loan, BudgetItem
+    types.ts           modèle : Account, Holding, Snapshot, Connection, Property, Loan, BudgetItem,
+                       InvestmentOp (journal des relevés importés)
     store.ts           store zustand persisté (AsyncStorage)
     secure.ts          secrets (expo-secure-store, repli localStorage sur web)
     aiCounsel.ts       moteur InvestCounsel AI : données Yahoo multi-échelle, indicateurs techniques, cône de projection et API Gemini
@@ -622,7 +641,8 @@ src/
     portfolio.ts       valorisation comptes + construction des séries temporelles
     realestate.ts      estimation des biens, amortissement des crédits (constant/paliers)
     prices/            Yahoo Finance, CoinGecko, JustETF scraper (ETFs & actions) & indice INSEE
-    connectors/        Binance, Kraken, Enable Banking (JWT RS256)
+    connectors/        Binance, Kraken, Enable Banking (JWT RS256), Trade Republic
+    imports/           relevés CSV Revolut : compte Actions (journal, PRU) et relevé consolidé
 
 test/                  tests unitaires Vitest des calculs (voir « Tests »), + bouchons
                        des modules natifs dans test/stubs/
@@ -649,7 +669,9 @@ est dérivée sans stocker de snapshots. Aucun serveur tiers autre que les API o
   (« restricted production ») limité à **vos propres comptes** — exactement le cas d'usage ici.
   Revolut, Fortuneo et BoursoBank n'exposent **pas** d'API directe pour les particuliers (DSP2
   réservé aux prestataires agréés) : on passe donc par Enable Banking (Revolut = entité
-  lituanienne, Fortuneo et BoursoBank = France).
+  lituanienne, Fortuneo et BoursoBank = France). Pour les **actions Revolut**, le relevé CSV est
+  la seule source exploitable (les clients non officiels de l'app Revolut sont abandonnés et font
+  signaler le compte) : d'où l'import de fichier plutôt qu'une synchro.
 - **Trade Republic** n'a aucune API officielle : le connecteur reprend le protocole non officiel
   du web-login (téléphone/PIN → code 2FA) et du flux WebSocket. Conséquences : validation 2FA à
   **chaque** synchronisation (pas de synchro silencieuse), fonctionne uniquement en natif Android,

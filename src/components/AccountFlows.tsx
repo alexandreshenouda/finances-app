@@ -28,6 +28,9 @@ export function AccountFlows({ account }: { account: Account }) {
   const cashFlows = useStore((s) => s.cashFlows);
   const allHoldings = useStore((s) => s.holdings);
   const rates = useStore((s) => s.fxRates);
+  const fromStatement = useStore((s) =>
+    s.connections.some((c) => c.id === account.connectionId && c.provider === 'revolut')
+  );
 
   const flows = useMemo(() => cashFlows.filter((f) => f.accountId === account.id), [cashFlows, account.id]);
   const holdings = useMemo(() => allHoldings.filter((h) => h.accountId === account.id), [allHoldings, account.id]);
@@ -136,7 +139,7 @@ export function AccountFlows({ account }: { account: Account }) {
         </>
       )}
 
-      {(hasContributions || hasIncome) && <Text style={styles.note}>{t('flows.note_historique')}</Text>}
+      {(hasContributions || hasIncome) && <Text style={styles.note}>{t(fromStatement ? 'flows.note_releve' : 'flows.note_historique')}</Text>}
     </>
   );
 }

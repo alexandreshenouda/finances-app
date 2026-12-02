@@ -551,7 +551,9 @@
     "gemini_label": "Google Gemini (InvestCounsel IA)",
     "gemini_actif": "Clé API chiffrée dans le stockage sécurisé de l'appareil",
     "gemini_supprimer_confirm": "La clé API Google Gemini sera effacée du stockage sécurisé de l'appareil.",
-    "ajouter_note": "Enable Banking (gratuit, usage personnel) couvre les comptes courants via DSP2 : banques françaises, et Revolut via la Lituanie. Les PEA, CTO et assurances vie ne sont pas couverts par les API bancaires : suivez-les en manuel avec cours automatiques.\n\nTrade Republic utilise une API non officielle (Android uniquement, 2FA à chaque synchro)."
+    "ajouter_note": "Enable Banking (gratuit, usage personnel) couvre les comptes courants via DSP2 : banques françaises, et Revolut via la Lituanie. Les PEA, CTO et assurances vie ne sont pas couverts par les API bancaires : suivez-les en manuel avec cours automatiques.\n\nTrade Republic utilise une API non officielle (Android uniquement, 2FA à chaque synchro).\n\nRevolut Invest (actions) : importez le relevé CSV, sans identifiants.",
+    "importer_releve": "Importer un relevé",
+    "revolut_bouton": "Revolut Invest (import du relevé CSV)"
   },
   "connectionForm": {
     "aide_kraken": "Créez une clé API sur kraken.com → Settings → API avec la seule permission « Query Funds ».",
@@ -569,7 +571,8 @@
     "binance": "Binance",
     "kraken": "Kraken",
     "enablebanking": "Enable Banking (banques UE)",
-    "traderepublic": "Trade Republic"
+    "traderepublic": "Trade Republic",
+    "revolut": "Revolut (import CSV)"
   },
   "backup": {
     "title": "Sauvegarde",
@@ -652,7 +655,17 @@
     "tr_historique_indisponible": "Historique des opérations Trade Republic indisponible ({{message}}) : versements et dividendes non mis à jour",
     "tr_versements_non_reconnus": "Catégories d'opérations Trade Republic introuvables : historique des versements incomplet (voir le journal de debug)",
     "tr_operations_inconnues_one": "{{count}} opération Trade Republic d'un type inconnu ignorée ({{types}}) — voir le journal de debug",
-    "tr_operations_inconnues_other": "{{count}} opérations Trade Republic d'un type inconnu ignorées ({{types}}) — voir le journal de debug"
+    "tr_operations_inconnues_other": "{{count}} opérations Trade Republic d'un type inconnu ignorées ({{types}}) — voir le journal de debug",
+    "rv_import_seulement": "Revolut s'alimente par import de relevé CSV, pas par synchronisation.",
+    "rv_fichier_vide": "Fichier vide.",
+    "rv_format_inconnu": "Ce fichier n'est pas un relevé de compte Revolut (colonnes manquantes : {{columns}}).",
+    "rv_aucune_operation": "Aucune opération reconnue dans ce fichier.",
+    "rv_compte_introuvable": "Compte cible introuvable.",
+    "rv_historique_incomplet": "Historique incomplet : plus de titres vendus que détenus pour {{tickers}}. Importez un relevé « Depuis le début ».",
+    "rv_especes_negatives": "Liquidités {{currency}} recalculées négatives ({{amount}}) : relevé incomplet, ramenées à 0.",
+    "rv_releve_consolide": "Ce fichier est le « relevé consolidé » Revolut (comptes courants, fonds monétaires…), pas le relevé du compte Actions. Dans l'app Revolut : Investir → Plus → Documents → Actions → Relevé de compte → format CSV.",
+    "rvc_produits_ignores": "Produits non pris en charge, ignorés : {{products}}.",
+    "rvc_actions_non_importees": "{{count}} opérations « Investment Services » ne sont pas importées depuis ce relevé : pour les actions, importez le relevé du compte Actions."
   },
   "objectives": {
     "a_epargner": "À épargner {{amount}}/mois",
@@ -919,7 +932,9 @@
     "frais_garde_an": "Droits de garde / an",
     "modifier": "Modifier le compte",
     "supprimer_bouton": "Supprimer le compte",
-    "voir_bouton": "Voir"
+    "voir_bouton": "Voir",
+    "importer_releve_revolut": "Importer un relevé Revolut",
+    "import_note": "Compte alimenté par les relevés Revolut : chaque import met à jour les lignes, les liquidités et les flux, sans doublon. Les cours suivent Yahoo."
   },
   "propertyDetail": {
     "introuvable": "Bien introuvable.",
@@ -1415,7 +1430,8 @@
     "interets_12m": "Intérêts sur 12 mois",
     "dividendes_annee": "Dividendes {{year}}",
     "payeurs_titre": "Principaux payeurs (12 mois)",
-    "note_historique": "Montants nets reçus sur le compte, tels que remontés par la synchronisation ; l'historique importé couvre environ 13 mois glissants à chaque synchronisation."
+    "note_historique": "Montants nets reçus sur le compte, tels que remontés par la synchronisation ; l'historique importé couvre environ 13 mois glissants à chaque synchronisation.",
+    "note_releve": "Montants nets reçus sur le compte, recalculés à partir des relevés importés (taux de change du jour de chaque opération)."
   },
   "lock": {
     "titre": "Sécurité",
@@ -1428,5 +1444,36 @@
     "deverrouiller": "Déverrouiller",
     "indisponible_titre": "Verrouillage indisponible",
     "indisponible_texte": "Aucun verrou d'écran (code, schéma, empreinte ou visage) n'est configuré sur cet appareil. Configurez-en un dans les réglages du système, puis réessayez."
+  },
+  "revolutImport": {
+    "titre": "Import Revolut",
+    "intro": "Importez un relevé Revolut en CSV. Relevé du compte Actions : lignes, PRU, liquidités, versements et dividendes en sont recalculés. Relevé consolidé : soldes et historique des comptes courants et du fonds monétaire flexible, intérêts compris.",
+    "etapes": "Actions : Investir → Plus → Documents → Actions → votre compte → Relevé de compte → format CSV → période « Depuis le début ». Le relevé consolidé (tous comptes) ne contient pas les opérations sur actions.",
+    "dedoublonnage": "Ré-importer un relevé met à jour les comptes sans doublon : les opérations et soldes de sa période remplacent ceux déjà importés, le reste est conservé ; un relevé plus ancien ne remplace pas le solde actuel.",
+    "choisir_fichier": "Choisir le fichier CSV",
+    "changer_fichier": "Choisir un autre fichier",
+    "apercu": "Aperçu",
+    "periode": "Du {{from}} au {{to}} : {{count}} opérations reconnues sur {{rows}} lignes.",
+    "effet": "{{added}} nouvelles, {{unchanged}} déjà importées, {{removed}} retirées.",
+    "ignorees": "Ignoré (type non reconnu) : « {{type}} » × {{count}}",
+    "quantite": "{{quantity}} titres",
+    "pru": "PRU {{pru}}",
+    "especes": "Liquidités",
+    "compte_cible": "Compte cible",
+    "nouveau_compte": "Nouveau compte",
+    "nom_compte": "Nom du compte",
+    "type_compte": "Type de compte",
+    "importer": "Importer",
+    "termine": "Import terminé",
+    "termine_ok": "Compte à jour.",
+    "lecture_impossible": "Lecture impossible",
+    "import_impossible": "Import impossible",
+    "conso_intro": "Relevé consolidé : {{count}} comptes trouvés, opérations jusqu'au {{date}}. Cochez ceux à importer : solde, historique des soldes de fin de journée et intérêts du fonds monétaire.",
+    "conso_enable_banking": "Vos comptes courants sont déjà suivis par Enable Banking : ils sont décochés pour ne pas compter deux fois.",
+    "conso_jours": "{{count}} jours d'historique",
+    "conso_interets": "intérêts {{amount}}",
+    "conso_quote_part": "quote-part {{pct}} %",
+    "conso_deja_importe": "déjà importé (mis à jour)",
+    "conso_termine": "{{count}} comptes mis à jour depuis le relevé consolidé."
   }
 }

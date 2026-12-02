@@ -1,5 +1,5 @@
 /** Interface commune des connecteurs de synchronisation. */
-import type { AccountType, CashFlowKind } from '../types';
+import type { AccountType, CashFlowKind, PriceSource } from '../types';
 
 /** Ligne renvoyée par un connecteur, déjà valorisée en EUR. */
 export interface ExternalHolding {
@@ -10,6 +10,13 @@ export interface ExternalHolding {
   unitPriceEur: number;
   /** Prix de revient unitaire en EUR, si le fournisseur l'expose (→ +/- value latente). */
   buyPriceEur?: number;
+  /** Identifiant stable de la ligne chez la source : prioritaire pour retrouver la ligne existante. */
+  sourceKey?: string;
+  /** Source des cours ensuite (défaut `exchange` : le connecteur fournit le cours). */
+  priceSource?: PriceSource;
+  /** `unitPriceEur` n'est qu'un repli (dernier cours d'achat/vente d'un relevé) : un cours déjà
+   *  connu sur la ligne existante est conservé. */
+  priceIsEstimate?: boolean;
 }
 
 /** Flux d'espèces (versement, retrait, dividende, intérêts) renvoyé par un connecteur. */

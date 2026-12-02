@@ -93,7 +93,8 @@ export type AllocationBucket = 'liquidites' | 'fonds_euro_per' | 'actions_marche
 export const ALLOCATION_BUCKET_LABELS: Record<AllocationBucket, string> =
   createLabelProxy('allocationBuckets');
 
-export type ConnectorProvider = 'binance' | 'kraken' | 'enablebanking' | 'traderepublic';
+/** `revolut` : import de relevés CSV uniquement (aucun identifiant, jamais synchronisé en ligne). */
+export type ConnectorProvider = 'binance' | 'kraken' | 'enablebanking' | 'traderepublic' | 'revolut';
 
 /** Devises gérées. L'EUR est la devise de référence : tout est converti en EUR à l'affichage. */
 export type Currency = 'EUR' | 'USD' | 'CHF';
@@ -143,6 +144,9 @@ export interface Account {
   peaDeposits?: number;
   /** PEA : plafond de versements remonté par le connecteur ; absent = `PEA_CEILING_EUR`. */
   peaCeiling?: number;
+  /** Compte alimenté par relevé importé : dernier jour couvert par le relevé le plus récent
+   *  (YYYY-MM-DD). Un relevé plus ancien n'écrase pas le solde courant. */
+  importedThrough?: string;
   createdAt: string; // ISO
   archived?: boolean;
 }
@@ -307,6 +311,49 @@ export interface Holding {
    * laquelle il ne faut pas re-tenter la classification (cooldown de 7 jours par défaut). */
   classificationRetryAfter?: string; // ISO
   notes?: string;
+  /** Identifiant de la ligne chez sa source (ex. `revolut:AAPL`) : permet à une resynchro / un
+   *  ré-import de retrouver la ligne même si son ticker a été corrigé entre-temps. */
+  sourceKey?: string;
+}
+
+/** Nature d'une opération d'un relevé de compte-titres importé (voir `imports/revolut.ts`). */
+export type InvestmentOpKind =
+  | 'buy'
+  | 'sell'
+  | 'split'
+  | 'dividend'
+  | 'dividend_tax'
+  | 'deposit'
+  | 'withdrawal'
+  | 'fee'
+  | 'reward'
+  | 'transfer';
+
+/**
+ * Opération d'un relevé importé (CSV Revolut). Le journal des opérations est la source de vérité
+ * du compte : lignes, liquidités et flux en sont recalculés après chaque import.
+ */
+export interface InvestmentOp {
+  id: string;
+  accountId: string;
+  /** Empreinte de la ligne source : clé de dédoublonnage d'un import à l'autre. */
+  externalId: string;
+  /** Horodatage ISO UTC normalisé à la milliseconde (`…T13:30:10.514Z`). */
+  timestamp: string;
+  kind: InvestmentOpKind;
+  ticker?: string;
+  quantity?: number;
+  /** Cours unitaire, dans `currency`. */
+  price?: number;
+  /** Montant de la ligne dans `currency`, signé comme dans le fichier. */
+  amount: number;
+  /** Devise de la ligne (code ISO, pas forcément une `Currency` gérée : GBP…). */
+  currency: string;
+  /** Unités de `currency` pour 1 € au moment de l'opération (colonne « FX Rate »). */
+  fxRate?: number;
+  /** Libellé brut du type dans le fichier (ex. `BUY - MARKET`). */
+  sourceType: string;
+  source: 'revolut-csv';
 }
 
 export type SnapshotSource = 'manual' | 'sync' | 'auto';

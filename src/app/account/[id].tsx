@@ -78,6 +78,9 @@ export default function AccountDetail() {
   const snapshots = useStore((s) => s.snapshots);
   const rates = useStore((s) => s.fxRates);
   useStore((s) => s.privacyMode); // re-render au changement de mode confidentialité (masquage dans format.ts)
+  const isRevolutImport = useStore((s) =>
+    s.connections.some((c) => c.provider === 'revolut' && c.id === s.accounts.find((a) => a.id === id)?.connectionId)
+  );
   const recordSnapshot = useStore((s) => s.recordSnapshot);
   const deleteAccount = useStore((s) => s.deleteAccount);
 
@@ -317,7 +320,16 @@ export default function AccountDetail() {
             onPress={() => router.push({ pathname: '/holding-form', params: { accountId: account.id } })}
           />
         )}
-        {isSynced && <Text style={styles.syncNote}>{t('accountDetail.sync_note')}</Text>}
+        {isRevolutImport && (
+          <Button
+            title={t('accountDetail.importer_releve_revolut')}
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/revolut-import', params: { accountId: account.id } })}
+          />
+        )}
+        {isSynced && (
+          <Text style={styles.syncNote}>{t(isRevolutImport ? 'accountDetail.import_note' : 'accountDetail.sync_note')}</Text>
+        )}
 
         <AccountFlows account={account} />
 

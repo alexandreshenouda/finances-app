@@ -551,6 +551,8 @@ const savedProjections = [
 const data = {
   accounts, holdings, snapshots, connections: [], properties: [property], loans, objectives,
   savedProjections, budgetItems, cashFlows: cashFlows.sort((a, b) => (a.date < b.date ? -1 : 1)),
+  // Journal des relevés importés (CSV Revolut) : aucun compte de démo n'est alimenté par import.
+  investmentOps: [],
 };
 writeFileSync(OUT, `${JSON.stringify(data, null, 2)}\n`);
 
