@@ -280,7 +280,9 @@ fictif. Thème **Or** (par défaut) :
   importées sur sa période et garde les autres, donc on peut ré-importer le même fichier, un
   relevé plus récent ou une période qui chevauche la précédente. Un aperçu (opérations nouvelles /
   déjà importées / retirées, types ignorés, positions obtenues) s'affiche avant l'écriture. Fonctionne
-  aussi sur le web (aucun appel réseau).
+  aussi sur le web (aucun appel réseau). Attention : c'est le relevé du compte **Actions** qu'il
+  faut exporter, pas le « relevé consolidé » de tous les comptes (qui ne contient pas les
+  opérations sur actions) ; l'app reconnaît ce dernier et indique le bon export.
 - **Snapshots quotidiens** : chaque mise à jour (cours, synchro ou saisie) enregistre au plus un
   point par jour et par compte ; les courbes se construisent à partir de ces points (report de la
   dernière valeur connue pour les comptes non mis à jour). Le snapshot du jour porte aussi la

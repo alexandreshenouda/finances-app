@@ -662,7 +662,8 @@
     "rv_aucune_operation": "Keine erkannte Transaktion in dieser Datei.",
     "rv_compte_introuvable": "Zielkonto nicht gefunden.",
     "rv_historique_incomplet": "Unvollständige Historie: mehr verkauft als gehalten bei {{tickers}}. Importieren Sie einen Auszug für den gesamten Zeitraum.",
-    "rv_especes_negatives": "Berechneter {{currency}}-Barbestand negativ ({{amount}}): unvollständiger Auszug, auf 0 gesetzt."
+    "rv_especes_negatives": "Berechneter {{currency}}-Barbestand negativ ({{amount}}): unvollständiger Auszug, auf 0 gesetzt.",
+    "rv_releve_consolide": "Diese Datei ist Revoluts konsolidierter Kontoauszug (Girokonten, Geldmarktfonds…), nicht der Auszug des Aktienkontos. In der Revolut-App: Investieren → Mehr → Dokumente → Aktien → Kontoauszug → Format CSV."
   },
   "objectives": {
     "a_epargner": "{{amount}}/Monat sparen",
@@ -1445,7 +1446,7 @@
   "revolutImport": {
     "titre": "Revolut-Import",
     "intro": "Revolut bietet keine API für Depots: Importieren Sie den CSV-Kontoauszug Ihres Invest-Kontos. Positionen, Einstandskurse, Barbestand, Einzahlungen und Dividenden werden daraus berechnet.",
-    "etapes": "In der Revolut-App: Investieren → Mehr → Dokumente → Aktien → Ihr Konto → Kontoauszug → Format CSV → Zeitraum „Gesamter Zeitraum“.",
+    "etapes": "In der Revolut-App: Investieren → Mehr → Dokumente → Aktien → Ihr Konto → Kontoauszug → Format CSV → Zeitraum „Gesamter Zeitraum“. Nicht den konsolidierten Kontoauszug (alle Konten) verwenden: Er enthält keine Aktientransaktionen.",
     "dedoublonnage": "Ein erneuter Import aktualisiert das Konto ohne Duplikate: Die Datei ersetzt die bereits importierten Transaktionen ihres Zeitraums, andere bleiben erhalten.",
     "choisir_fichier": "CSV-Datei wählen",
     "changer_fichier": "Andere Datei wählen",

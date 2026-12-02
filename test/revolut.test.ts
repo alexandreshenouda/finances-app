@@ -118,6 +118,28 @@ describe('lecture du fichier', () => {
     expect(parseRevolutCsv(HEADER)).toMatchObject({ ops: [], window: undefined, rows: 0 });
   });
 
+  it('reconnaît le relevé consolidé (multi-produits, en français) et indique le bon export', () => {
+    // Structure du relevé consolidé exporté en français (valeurs fictives).
+    const consolidated = [
+      '"Comptes courants Récapitulatifs",,,,,,,,,,,,',
+      ',,,,,,,,,,,,',
+      '"Compte personnel (EUR)",,,,,,,,,,,,',
+      '"Solde moyen T1 2026","100,00€","Solde d\'ouverture","50,00€",,,,,,,,,',
+      '---------,,,,,,,,,,,,',
+      '"Investment Services Récapitulatifs",,,,,,,,,,,,',
+      '---------,,,,,,,,,,,,',
+      '"Comptes courants Relevés de transactions",,,,,,,,,,,,',
+      'Date,Description,Catégorie,"Argent entrant/sortant",Solde,"Impôt retenu","Autres taxes",Frais,,,,,',
+      '"1 janv. 2026",Commerce,Commerçant,"-3,54€","96,46€","0,00€","0,00€","0,00€",,,,,',
+      '---------,,,,,,,,,,,,',
+      '"Investment Services Relevés de transactions",,,,,,,,,,,,',
+      '---------,,,,,,,,,,,,',
+    ].join('\n');
+    expect(() => parseRevolutCsv(consolidated)).toThrow(/relevé consolidé.*Documents → Actions → Relevé de compte/);
+    // Un CSV quelconque garde le message « colonnes manquantes ».
+    expect(() => parseRevolutCsv('a,b\n---------,\n---------,\n1,2')).toThrow(/colonnes manquantes/);
+  });
+
   it('numérote les lignes strictement identiques', () => {
     const p = parseRevolutCsv(csv(DIV, DIV, DIV));
     const base = opFingerprint(p.ops[0]);

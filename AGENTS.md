@@ -526,6 +526,12 @@ Documents → Stocks → Account statement → CSV). Plans for BoursoBank / Fort
   (`IMPORT_ONLY_PROVIDERS`: skipped by `syncAllConnections`, `syncConnection` throws). Each import
   targets a chosen account (`revolut-csv-<uid>` externalId), so several Revolut accounts work.
 - The screen works on web too (`<input type=file>`; `File.pickFileAsync` on native).
+- **Wrong file, not wrong language**: the stock statement's headers are English whatever the app
+  language (as other open-source parsers note). The usual mistake is the *consolidated statement*
+  (« Relevé consolidé »: current accounts, money-market funds, an « Investment Services » section,
+  `---------` separators, localized), which holds no stock transactions. `isConsolidatedStatement`
+  spots it and `errors.rv_releve_consolide` names the right export. Don't add guessed localized
+  headers or types: only add labels seen in a real export.
 
 ## Connector holdings are updated in place (`persistExternalAccounts`)
 Lines are matched to the existing ones by `holdingMatchKey` (`sourceKey` → ISIN → symbol → name)

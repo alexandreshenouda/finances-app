@@ -662,7 +662,8 @@
     "rv_aucune_operation": "Aucune opération reconnue dans ce fichier.",
     "rv_compte_introuvable": "Compte cible introuvable.",
     "rv_historique_incomplet": "Historique incomplet : plus de titres vendus que détenus pour {{tickers}}. Importez un relevé « Depuis le début ».",
-    "rv_especes_negatives": "Liquidités {{currency}} recalculées négatives ({{amount}}) : relevé incomplet, ramenées à 0."
+    "rv_especes_negatives": "Liquidités {{currency}} recalculées négatives ({{amount}}) : relevé incomplet, ramenées à 0.",
+    "rv_releve_consolide": "Ce fichier est le « relevé consolidé » Revolut (comptes courants, fonds monétaires…), pas le relevé du compte Actions. Dans l'app Revolut : Investir → Plus → Documents → Actions → Relevé de compte → format CSV."
   },
   "objectives": {
     "a_epargner": "À épargner {{amount}}/mois",
@@ -1445,7 +1446,7 @@
   "revolutImport": {
     "titre": "Import Revolut",
     "intro": "Revolut n'offre pas d'API pour les comptes-titres : importez le relevé CSV de votre compte Invest. Lignes, PRU, liquidités, versements et dividendes en sont recalculés.",
-    "etapes": "Dans l'app Revolut : Investir → Plus → Documents → Actions → votre compte → Relevé de compte → format CSV → période « Depuis le début ».",
+    "etapes": "Dans l'app Revolut : Investir → Plus → Documents → Actions → votre compte → Relevé de compte → format CSV → période « Depuis le début ». N'utilisez pas le « relevé consolidé » (tous comptes), qui ne contient pas les opérations sur actions.",
     "dedoublonnage": "Ré-importer un relevé met à jour le compte sans doublon : le fichier remplace les opérations déjà importées sur sa période, celles hors de sa période sont conservées.",
     "choisir_fichier": "Choisir le fichier CSV",
     "changer_fichier": "Choisir un autre fichier",

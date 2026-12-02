@@ -189,6 +189,19 @@ export function fileWindow(first: string, last: string): { from: string; to: str
   };
 }
 
+/**
+ * Relevé consolidé Revolut (export multi-produits, dans la langue de l'app) : sections séparées par
+ * des lignes `---------`, intitulées « … Récapitulatifs » / « … Relevés de transactions »
+ * (« Summaries » / « Transaction statements » en anglais), avec une section « Investment Services »
+ * dont le nom reste en anglais. Il ne contient pas le journal d'opérations du compte Actions.
+ */
+export function isConsolidatedStatement(rows: string[][]): boolean {
+  const first = rows.map((r) => r[0]?.trim() ?? '');
+  const separators = first.filter((c) => /^-{5,}$/.test(c)).length;
+  const investment = first.some((c) => /^investment services\b/i.test(c));
+  return separators >= 2 && investment;
+}
+
 /** Lit un relevé de compte Revolut (CSV). Lève `RevolutCsvError` si le fichier n'en est pas un. */
 export function parseRevolutCsv(text: string): RevolutCsvParse {
   const rows = parseCsv(text);
@@ -201,6 +214,10 @@ export function parseRevolutCsv(text: string): RevolutCsvParse {
     if (col[key] < 0 && key !== 'fxRate' && key !== 'price') missing.push(name);
   }
   if (missing.length > 0) {
+    // Erreur fréquente : le « relevé consolidé » (comptes courants, fonds monétaires, section
+    // « Investment Services ») au lieu du relevé du compte Actions. Le dire plutôt que lister
+    // des colonnes manquantes, qui laisse croire à un problème de langue.
+    if (isConsolidatedStatement(rows)) throw new RevolutCsvError(i18next.t('errors.rv_releve_consolide'));
     throw new RevolutCsvError(i18next.t('errors.rv_format_inconnu', { columns: missing.join(', ') }));
   }
 
