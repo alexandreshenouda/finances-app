@@ -11,7 +11,7 @@ import { syncKraken, type KrakenCredentials } from './kraken';
 import type { SyncResult } from './types';
 
 /** Connexions dont la synchronisation exige une étape interactive (2FA) → pas de sync silencieuse. */
-export const INTERACTIVE_PROVIDERS: Connection['provider'][] = ['traderepublic'];
+export const INTERACTIVE_PROVIDERS: Connection['provider'][] = ['traderepublic', 'fortuneo'];
 
 /** Connexions alimentées uniquement par import de fichier (relevé CSV) : rien à synchroniser. */
 export const IMPORT_ONLY_PROVIDERS: Connection['provider'][] = ['revolut'];
@@ -53,6 +53,8 @@ async function runConnector(conn: Connection): Promise<SyncResult> {
     }
     case 'traderepublic':
       throw new Error(i18next.t('errors.tr_2fa_requise'));
+    case 'fortuneo':
+      throw new Error(i18next.t('errors.ft_sms_requis'));
     case 'revolut':
       throw new Error(i18next.t('errors.rv_import_seulement'));
   }
@@ -61,7 +63,7 @@ async function runConnector(conn: Connection): Promise<SyncResult> {
 /**
  * Applique le résultat d'un connecteur au store : upsert des comptes liés,
  * remplacement de leurs lignes, snapshot EUR du jour. Réutilisé par la synchro
- * headless et par les connecteurs interactifs (Trade Republic).
+ * headless et par les connecteurs interactifs (Trade Republic, Fortuneo).
  */
 export function persistExternalAccounts(conn: Connection, result: SyncResult): void {
   const now = new Date().toISOString();

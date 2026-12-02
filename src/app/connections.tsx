@@ -1,4 +1,4 @@
-/** Connexions externes (Binance, Kraken, Enable Banking, Trade Republic, import Revolut, Google Gemini IA). */
+/** Connexions externes (Binance, Kraken, Enable Banking, Trade Republic, Fortuneo, import Revolut, Google Gemini IA). */
 import { Button, Card, Empty, SectionTitle } from '@/components/ui';
 import { C, CONTENT, FONT, useStyles } from '@/constants/theme';
 import { deleteGeminiApiKey, getGeminiApiKey } from '@/lib/aiCounsel';
@@ -112,6 +112,9 @@ export default function Connections() {
             {c.provider === 'revolut' ? (
               // Import de relevés uniquement : pas de synchro en ligne.
               <Button title={t('connections.importer_releve')} onPress={() => router.push('/revolut-import')} style={{ flex: 1 }} />
+            ) : c.provider === 'fortuneo' ? (
+              // Code SMS à chaque connexion : la « synchro » repasse par l'écran interactif.
+              <Button title={t('connections.reconnecter')} onPress={() => router.push({ pathname: '/ft-connect', params: { connectionId: c.id } })} style={{ flex: 1 }} />
             ) : c.provider === 'traderepublic' ? (
               // 2FA requise : la « synchro » repasse par l'écran interactif.
               <Button title={t('connections.reconnecter')} onPress={() => router.push({ pathname: '/tr-connect', params: { connectionId: c.id } })} style={{ flex: 1 }} />
@@ -132,6 +135,7 @@ export default function Connections() {
         <Button title={t('connections.binance_bouton')} variant="secondary" onPress={() => router.push({ pathname: '/connection-form', params: { provider: 'binance' } })} />
         <Button title={t('connections.kraken_bouton')} variant="secondary" onPress={() => router.push({ pathname: '/connection-form', params: { provider: 'kraken' } })} />
         <Button title={t('connections.tr_bouton')} variant="secondary" onPress={() => router.push('/tr-connect')} />
+        <Button title={t('connections.ft_bouton')} variant="secondary" onPress={() => router.push('/ft-connect')} />
         <Button title={t('connections.eb_bouton')} variant="secondary" onPress={() => router.push('/eb-connect')} />
         <Button title={t('connections.revolut_bouton')} variant="secondary" onPress={() => router.push('/revolut-import')} />
         <Button title={t('connections.gemini_bouton')} variant="secondary" onPress={() => router.push('/ai-settings')} />
