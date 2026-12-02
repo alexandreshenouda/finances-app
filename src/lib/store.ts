@@ -23,6 +23,7 @@ import {
   type FxRates,
   type Holding,
   type HousePricePoint,
+  type InvestmentOp,
   type Loan,
   type Objective,
   type Period,
@@ -44,6 +45,7 @@ export interface AppData {
   savedProjections?: SavedProjection[];
   budgetItems?: BudgetItem[];
   cashFlows?: CashFlow[];
+  investmentOps?: InvestmentOp[];
 }
 
 interface AppState extends AppData {
@@ -153,6 +155,20 @@ interface AppState extends AppData {
    *  Avec `since`, `flows` est l'historique complet depuis ce jour : les flux importés
    *  (porteurs d'un `externalId`) datés d'après et absents de `flows` sont supprimés. */
   mergeCashFlows: (accountId: string, flows: Omit<CashFlow, 'id' | 'accountId'>[], since?: string) => void;
+
+  /** Journal des opérations des relevés importés (CSV Revolut). */
+  investmentOps: InvestmentOp[];
+  /**
+   * Fusionne les opérations d'un relevé : le fichier fait foi sur sa fenêtre `[from; to]`
+   * (horodatages ISO) — les opérations existantes du compte dans cette fenêtre sont remplacées,
+   * celles hors fenêtre conservées. Ré-importer le même fichier ou un fichier qui chevauche le
+   * précédent ne crée donc jamais de doublon.
+   */
+  mergeInvestmentOps: (
+    accountId: string,
+    ops: Omit<InvestmentOp, 'id' | 'accountId'>[],
+    window: { from: string; to: string }
+  ) => void;
 
   /** Verrouillage de l'app par biométrie / code de l'appareil. Réglage de l'appareil : non exporté. */
   appLock: boolean;
@@ -303,6 +319,7 @@ export const useStore = create<AppState>()(
           holdings: s.holdings.filter((h) => h.accountId !== id),
           snapshots: s.snapshots.filter((sn) => sn.accountId !== id),
           cashFlows: s.cashFlows.filter((f) => f.accountId !== id),
+          investmentOps: s.investmentOps.filter((o) => o.accountId !== id),
         })),
 
       upsertProperty: (p) => {
@@ -399,6 +416,18 @@ export const useStore = create<AppState>()(
           return { cashFlows: [...kept, ...flows.map((f) => ({ ...f, id: uid(), accountId }))] };
         }),
 
+      investmentOps: [],
+      mergeInvestmentOps: (accountId, ops, window) =>
+        set((s) => {
+          const incoming = new Set(ops.map((o) => o.externalId));
+          const kept = s.investmentOps.filter(
+            (o) =>
+              o.accountId !== accountId ||
+              !(incoming.has(o.externalId) || (o.timestamp >= window.from && o.timestamp <= window.to))
+          );
+          return { investmentOps: [...kept, ...ops.map((o) => ({ ...o, id: uid(), accountId }))] };
+        }),
+
       appLock: false,
       setAppLock: (v) => set({ appLock: v }),
 
@@ -457,6 +486,7 @@ export const useStore = create<AppState>()(
           savedProjections: [],
           budgetItems: [],
           cashFlows: [],
+          investmentOps: [],
           appLock: false,
           budgetIncludeLoans: true,
           patrimoineNet: true,
@@ -517,6 +547,7 @@ export const useStore = create<AppState>()(
           savedProjections: data.savedProjections ?? [],
           budgetItems: data.budgetItems ?? [],
           cashFlows: data.cashFlows ?? [],
+          investmentOps: data.investmentOps ?? [],
         }),
     }),
     {
@@ -557,6 +588,7 @@ export const useStore = create<AppState>()(
         budgetItems: s.budgetItems,
         budgetIncludeLoans: s.budgetIncludeLoans,
         cashFlows: s.cashFlows,
+        investmentOps: s.investmentOps,
         appLock: s.appLock,
       }),
       onRehydrateStorage: () => (state) => {
@@ -582,7 +614,7 @@ useStore.subscribe((s) => {
 useStore.subscribe((s) => setTheme(s.theme));
 
 export function exportData(): AppData {
-  const { accounts, holdings, snapshots, connections, properties, loans, objectives, savedProjections, budgetItems, cashFlows } =
+  const { accounts, holdings, snapshots, connections, properties, loans, objectives, savedProjections, budgetItems, cashFlows, investmentOps } =
     useStore.getState();
-  return { accounts, holdings, snapshots, connections, properties, loans, objectives, savedProjections, budgetItems, cashFlows };
+  return { accounts, holdings, snapshots, connections, properties, loans, objectives, savedProjections, budgetItems, cashFlows, investmentOps };
 }

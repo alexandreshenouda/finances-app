@@ -491,6 +491,49 @@ when the figure does not move. The request is in the debug log (tag `immobilier`
   former has no market performance, the latter does. Keep both notes.
 - `AccountFlows` (account detail) displays money → it carries the `privacyMode` subscription.
 
+## Revolut Invest: CSV statement import (`src/lib/imports/revolut.ts`, `src/app/revolut-import.tsx`)
+Revolut has no personal API for investment accounts (old reverse-engineered clients are dead and
+get accounts flagged), so positions come from the **account statement CSV** (Invest → More →
+Documents → Stocks → Account statement → CSV). Plans for BoursoBank / Fortuneo connectors are in
+`docs/plans/`.
+- **Format**: `Date,Ticker,Type,Quantity,Price per share,Total Amount,Currency,FX Rate`, columns
+  matched **by name**. Money appears as `$52.07`, `-$30.93`, `€20`, `USD 3`; quantities may use a
+  decimal comma (`"0,766"`); timestamps have 3 or 6 fractional digits (normalised to ms *without*
+  `Date`, Hermes doesn't parse µs). **No ISIN, no account id.** `FX Rate` = units of the row
+  currency per 1 € → `eur = amount / fxRate` (checked against EURUSD history).
+- **Types** (`revolutKind`): `BUY/SELL - MARKET|LIMIT|STOP`, `STOCK SPLIT` (quantity = shares
+  *added*, cost unchanged), `DIVIDEND`, `DIVIDEND TAX (CORRECTION)`, `CASH TOP-UP`,
+  `CASH WITHDRAWAL`, `CUSTODY FEE`, `STOCKS PROMOTION REWARD`, `TRANSFER FROM REVOLUT …` (entity
+  migration: no-op). Anything else is **skipped and shown in the preview, never guessed**. The
+  cash sign is derived from the type (`cashEffect`), not from the file (buys are positive there).
+- **Ledger = source of truth**: rows become `InvestmentOp`s in `store.investmentOps` (exported,
+  imported, reset, deleted with the account). After every import the whole account is rebuilt from
+  the ledger (`replayLedger` → `buildRevolutAccount` → `persistExternalAccounts`): PRU = weighted
+  average cost **in € at each buy's FX rate** (sells don't change it), cash per currency (negative
+  → clamped to 0 + warning: incomplete statement), deposits / withdrawals / dividends as cash flows
+  with `cashFlowsSince` = first ledger day (the ledger is complete, so stale imported flows go).
+- **No duplicates — two independent mechanisms, keep both**:
+  1. `externalId` = `opFingerprint` (timestamp|type|ticker|qty|amount|currency, numbers
+     canonicalised), `#n` for strictly identical rows (they share a timestamp, so every export
+     holding one holds all → stable numbering);
+  2. **window replacement**: `mergeInvestmentOps` replaces the account's ops inside the file's
+     window `[first; last] ± 1 s` (`fileWindow`). The margin matters: an export that rounds times
+     moves edge rows by < 1 s, and without it the old edge row survives next to the new one (a test
+     covers it). Ops outside the window are kept, so overlapping / partial files merge.
+- Holdings: `symbol` = ticker, `priceSource: 'yahoo'`, `sourceKey: 'revolut:<ticker>'`,
+  `priceIsEstimate` (the last trade price is only a fallback; a refreshed Yahoo price on the
+  existing line is kept). Connection provider `revolut` is **import-only**
+  (`IMPORT_ONLY_PROVIDERS`: skipped by `syncAllConnections`, `syncConnection` throws). Each import
+  targets a chosen account (`revolut-csv-<uid>` externalId), so several Revolut accounts work.
+- The screen works on web too (`<input type=file>`; `File.pickFileAsync` on native).
+
+## Connector holdings are updated in place (`persistExternalAccounts`)
+Lines are matched to the existing ones by `holdingMatchKey` (`sourceKey` → ISIN → symbol → name)
+and updated **in place** (same id): classification (`sectorWeights`, `countryWeights`,
+`topHoldings`, cooldown), the user's name and — for `sourceKey` lines — a hand-corrected ticker
+survive a resync. Only lines gone at the provider are deleted. Don't go back to
+delete-and-recreate: every sync used to wipe the Diversification data until reclassification.
+
 ### Trade Republic: timeline history & PEA utilization
 Requests derived from the web bundle, **responses checked against a real account** (2026-11):
 - REST, same cookies/headers as `/api/v2/auth/account`: `GET /api/v2/timeline/transactions`

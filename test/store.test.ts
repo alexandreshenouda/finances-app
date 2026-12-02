@@ -435,6 +435,23 @@ describe('import / export / remise à zéro', () => {
       },
     ],
     cashFlows: [{ id: 'f', accountId: 'a', date: '2024-02-01', kind: 'dividend', amount: 12.5, isin: 'FR0000120271', externalId: 'tx-1' }],
+    investmentOps: [
+      {
+        id: 'op',
+        accountId: 'a',
+        externalId: 'rv|2024-02-01T10:00:00.000Z|BUY - MARKET|AAPL|1|150|USD',
+        timestamp: '2024-02-01T10:00:00.000Z',
+        kind: 'buy',
+        ticker: 'AAPL',
+        quantity: 1,
+        price: 150,
+        amount: 150,
+        currency: 'USD',
+        fxRate: 1.1,
+        sourceType: 'BUY - MARKET',
+        source: 'revolut-csv',
+      },
+    ],
   };
 
   it('restitue à l’export exactement ce qui a été importé', () => {
@@ -455,6 +472,7 @@ describe('import / export / remise à zéro', () => {
       savedProjections: [],
       budgetItems: [],
       cashFlows: [],
+      investmentOps: [],
     });
   });
 
@@ -476,6 +494,7 @@ describe('import / export / remise à zéro', () => {
       savedProjections: [],
       budgetItems: [],
       cashFlows: [],
+      investmentOps: [],
     });
     expect(S().appLock).toBe(false);
     expect(S()).toMatchObject({ privacyMode: false, theme: 'or', chartMode: 'value', language: 'fr' });

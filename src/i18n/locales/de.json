@@ -551,7 +551,9 @@
     "gemini_label": "Google Gemini (InvestCounsel KI)",
     "gemini_actif": "API-Schlüssel verschlüsselt im sicheren Gerätespeicher hinterlegt",
     "gemini_supprimer_confirm": "Der Google Gemini API-Schlüssel wird aus dem sicheren Gerätespeicher gelöscht.",
-    "ajouter_note": "Enable Banking (kostenlos, private Nutzung) deckt Girokonten über PSD2 ab: französische Banken und Revolut über Litauen. PEA, Wertpapier- und Lebensversicherungskonten werden nicht von Banking-APIs abgedeckt: verfolgen Sie sie manuell mit automatischen Kursen.\n\nTrade Republic nutzt eine inoffizielle API (nur Android, 2FA bei jeder Synchronisierung)."
+    "ajouter_note": "Enable Banking (kostenlos, private Nutzung) deckt Girokonten über PSD2 ab: französische Banken und Revolut über Litauen. PEA, Wertpapier- und Lebensversicherungskonten werden nicht von Banking-APIs abgedeckt: verfolgen Sie sie manuell mit automatischen Kursen.\n\nTrade Republic nutzt eine inoffizielle API (nur Android, 2FA bei jeder Synchronisierung).\n\nRevolut Invest (Aktien): CSV-Kontoauszug importieren, ohne Zugangsdaten.",
+    "importer_releve": "Kontoauszug importieren",
+    "revolut_bouton": "Revolut Invest (CSV-Kontoauszug importieren)"
   },
   "connectionForm": {
     "aide_kraken": "Erstellen Sie einen API-Schlüssel auf kraken.com → Settings → API nur mit der Berechtigung „Query Funds“.",
@@ -569,7 +571,8 @@
     "binance": "Binance",
     "kraken": "Kraken",
     "enablebanking": "Enable Banking (EU-Banken)",
-    "traderepublic": "Trade Republic"
+    "traderepublic": "Trade Republic",
+    "revolut": "Revolut (CSV-Import)"
   },
   "backup": {
     "title": "Sicherung",
@@ -652,7 +655,14 @@
     "tr_historique_indisponible": "Trade-Republic-Transaktionsverlauf nicht verfügbar ({{message}}): Einzahlungen und Dividenden nicht aktualisiert",
     "tr_versements_non_reconnus": "Transaktionskategorien von Trade Republic nicht gefunden: Einzahlungsverlauf unvollständig (siehe Debug-Protokoll)",
     "tr_operations_inconnues_one": "{{count}} Trade-Republic-Transaktion unbekannten Typs ignoriert ({{types}}) — siehe Debug-Protokoll",
-    "tr_operations_inconnues_other": "{{count}} Trade-Republic-Transaktionen unbekannten Typs ignoriert ({{types}}) — siehe Debug-Protokoll"
+    "tr_operations_inconnues_other": "{{count}} Trade-Republic-Transaktionen unbekannten Typs ignoriert ({{types}}) — siehe Debug-Protokoll",
+    "rv_import_seulement": "Revolut wird per CSV-Import befüllt, nicht synchronisiert.",
+    "rv_fichier_vide": "Leere Datei.",
+    "rv_format_inconnu": "Diese Datei ist kein Revolut-Kontoauszug (fehlende Spalten: {{columns}}).",
+    "rv_aucune_operation": "Keine erkannte Transaktion in dieser Datei.",
+    "rv_compte_introuvable": "Zielkonto nicht gefunden.",
+    "rv_historique_incomplet": "Unvollständige Historie: mehr verkauft als gehalten bei {{tickers}}. Importieren Sie einen Auszug für den gesamten Zeitraum.",
+    "rv_especes_negatives": "Berechneter {{currency}}-Barbestand negativ ({{amount}}): unvollständiger Auszug, auf 0 gesetzt."
   },
   "objectives": {
     "a_epargner": "{{amount}}/Monat sparen",
@@ -919,7 +929,9 @@
     "frais_garde_an": "Verwahrgebühren / Jahr",
     "modifier": "Konto bearbeiten",
     "supprimer_bouton": "Konto löschen",
-    "voir_bouton": "Ansehen"
+    "voir_bouton": "Ansehen",
+    "importer_releve_revolut": "Revolut-Kontoauszug importieren",
+    "import_note": "Konto aus Revolut-Kontoauszügen: Jeder Import aktualisiert Positionen, Barbestand und Bewegungen ohne Duplikate. Kurse kommen von Yahoo."
   },
   "propertyDetail": {
     "introuvable": "Immobilie nicht gefunden.",
@@ -1415,7 +1427,8 @@
     "interets_12m": "Zinsen über 12 Monate",
     "dividendes_annee": "Dividenden {{year}}",
     "payeurs_titre": "Größte Zahler (12 Monate)",
-    "note_historique": "Auf dem Konto eingegangene Nettobeträge laut Synchronisierung; jede Synchronisierung importiert etwa die letzten 13 Monate."
+    "note_historique": "Auf dem Konto eingegangene Nettobeträge laut Synchronisierung; jede Synchronisierung importiert etwa die letzten 13 Monate.",
+    "note_releve": "Auf dem Konto eingegangene Nettobeträge, aus den importierten Kontoauszügen berechnet (Wechselkurs des jeweiligen Tages)."
   },
   "lock": {
     "titre": "Sicherheit",
@@ -1428,5 +1441,29 @@
     "deverrouiller": "Entsperren",
     "indisponible_titre": "App-Sperre nicht verfügbar",
     "indisponible_texte": "Auf diesem Gerät ist keine Bildschirmsperre (Code, Muster, Fingerabdruck oder Gesicht) eingerichtet. Richten Sie eine in den Systemeinstellungen ein und versuchen Sie es erneut."
+  },
+  "revolutImport": {
+    "titre": "Revolut-Import",
+    "intro": "Revolut bietet keine API für Depots: Importieren Sie den CSV-Kontoauszug Ihres Invest-Kontos. Positionen, Einstandskurse, Barbestand, Einzahlungen und Dividenden werden daraus berechnet.",
+    "etapes": "In der Revolut-App: Investieren → Mehr → Dokumente → Aktien → Ihr Konto → Kontoauszug → Format CSV → Zeitraum „Gesamter Zeitraum“.",
+    "dedoublonnage": "Ein erneuter Import aktualisiert das Konto ohne Duplikate: Die Datei ersetzt die bereits importierten Transaktionen ihres Zeitraums, andere bleiben erhalten.",
+    "choisir_fichier": "CSV-Datei wählen",
+    "changer_fichier": "Andere Datei wählen",
+    "apercu": "Vorschau",
+    "periode": "Vom {{from}} bis {{to}}: {{count}} erkannte Transaktionen von {{rows}} Zeilen.",
+    "effet": "{{added}} neu, {{unchanged}} bereits importiert, {{removed}} entfernt.",
+    "ignorees": "Übersprungen (unbekannter Typ): „{{type}}“ × {{count}}",
+    "quantite": "{{quantity}} Stück",
+    "pru": "Einstand {{pru}}",
+    "especes": "Barbestand",
+    "compte_cible": "Zielkonto",
+    "nouveau_compte": "Neues Konto",
+    "nom_compte": "Kontoname",
+    "type_compte": "Kontotyp",
+    "importer": "Importieren",
+    "termine": "Import abgeschlossen",
+    "termine_ok": "Konto aktuell.",
+    "lecture_impossible": "Datei nicht lesbar",
+    "import_impossible": "Import fehlgeschlagen"
   }
 }

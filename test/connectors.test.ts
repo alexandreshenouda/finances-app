@@ -3,6 +3,8 @@
  *  lignes remplacées, snapshot du jour). Les connecteurs réels tournent sur un `fetch` simulé. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  holdingMatchKey,
+  IMPORT_ONLY_PROVIDERS,
   INTERACTIVE_PROVIDERS,
   loadCredentials,
   persistExternalAccounts,
@@ -142,6 +144,51 @@ describe('persistExternalAccounts', () => {
     expect(S().holdings.some((h) => h.name === 'Garde')).toBe(true);
   });
 
+  it('met à jour les lignes en place : classification et nom choisi conservés, lignes disparues supprimées', () => {
+    const conn = connection('traderepublic');
+    persistExternalAccounts(conn, result());
+    const [acc] = accountsOf(conn.id);
+    const etf = S().holdings.find((h) => h.isin === 'FR0010756098')!;
+    S().upsertHolding({ ...etf, name: 'Mon ETF Monde', sectorWeights: [{ sector: 'technology', weight: 1 }], classifiedAt: '2024-01-01' });
+
+    persistExternalAccounts(conn, result({ holdings: [{ name: 'ETF', isin: 'FR0010756098', quantity: 5, unitPriceEur: 110, buyPriceEur: 90 }] }));
+    const lines = S().holdings.filter((h) => h.accountId === acc.id);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({
+      id: etf.id,
+      name: 'Mon ETF Monde',
+      quantity: 5,
+      unitPrice: 110,
+      buyPrice: 90,
+      sectorWeights: [{ sector: 'technology', weight: 1 }],
+      classifiedAt: '2024-01-01',
+    });
+  });
+
+  it('garde le cours connu d’une ligne quand le connecteur ne donne qu’une estimation', () => {
+    const conn = connection('revolut');
+    const line = { name: 'AAPL', symbol: 'AAPL', sourceKey: 'revolut:AAPL', priceSource: 'yahoo' as const, priceIsEstimate: true, quantity: 2, unitPriceEur: 100 };
+    persistExternalAccounts(conn, result({ cashBalanceEur: 0, holdings: [line] }));
+    const [acc] = accountsOf(conn.id);
+    const h = S().holdings.find((x) => x.accountId === acc.id)!;
+    expect(h).toMatchObject({ unitPrice: 100, priceSource: 'yahoo', sourceKey: 'revolut:AAPL' });
+    // Cours Yahoo rafraîchi + ticker corrigé à la main, puis ré-import.
+    S().upsertHolding({ ...h, unitPrice: 50, currency: 'USD', unitPriceDate: '2026-01-01T00:00:00.000Z', symbol: 'AAPL.MX' });
+    persistExternalAccounts(conn, result({ cashBalanceEur: 0, holdings: [{ ...line, quantity: 3 }] }));
+    const after = S().holdings.find((x) => x.accountId === acc.id)!;
+    expect(after).toMatchObject({ id: h.id, quantity: 3, unitPrice: 50, symbol: 'AAPL.MX', unitPriceDate: '2026-01-01T00:00:00.000Z' });
+    // Snapshot : 3 × 50 USD convertis au taux USD du store.
+    const usd = S().fxRates.USD;
+    expect(S().snapshots.at(-1)?.value).toBeCloseTo(3 * 50 * usd);
+  });
+
+  it('rapproche les lignes par sourceKey, puis ISIN, ticker et nom', () => {
+    expect(holdingMatchKey({ sourceKey: 'revolut:X', isin: 'FR1', name: 'n' })).toBe('k:revolut:X');
+    expect(holdingMatchKey({ isin: ' fr1 ', symbol: 'S', name: 'n' })).toBe('i:FR1');
+    expect(holdingMatchKey({ symbol: ' cw8 ', name: 'n' })).toBe('s:CW8');
+    expect(holdingMatchKey({ name: ' Mon Fonds ' })).toBe('n:mon fonds');
+  });
+
   it('met les liquidités à 0 quand le connecteur ne les donne pas mais renvoie des lignes', () => {
     const conn = connection('binance');
     persistExternalAccounts(conn, result({ cashBalanceEur: undefined }));
@@ -208,12 +255,21 @@ describe('syncConnection', () => {
   });
 });
 
+describe('import Revolut', () => {
+  it('refuse la synchronisation en ligne d’une connexion d’import', async () => {
+    expect(IMPORT_ONLY_PROVIDERS).toEqual(['revolut']);
+    const conn = connection('revolut');
+    await expect(syncConnection(conn.id)).rejects.toThrow(/import de relevé CSV/);
+  });
+});
+
 describe('syncAllConnections', () => {
   it('ignore les connexions interactives et n’échoue pas globalement', async () => {
     expect(INTERACTIVE_PROVIDERS).toEqual(['traderepublic']);
     const ok = connection('binance', 'Mon Binance');
     connection('kraken', 'Mon Kraken'); // pas d'identifiants
     connection('traderepublic', 'Mon TR');
+    connection('revolut', 'Mon Revolut'); // import CSV seulement : jamais synchronisé
     await setSecret(connectionSecretKey(ok.id), JSON.stringify({ apiKey: 'k', apiSecret: 's' }));
     mockFetch([
       ['/api/v3/account', json({ balances: [{ asset: 'ZZZ', free: '1', locked: '0' }] })],

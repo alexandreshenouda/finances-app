@@ -551,7 +551,9 @@
     "gemini_label": "Google Gemini (InvestCounsel AI)",
     "gemini_actif": "API key encrypted in device secure storage",
     "gemini_supprimer_confirm": "The Google Gemini API key will be removed from device secure storage.",
-    "ajouter_note": "Enable Banking (free, personal use) covers checking accounts via PSD2: French banks, and Revolut via Lithuania. PEA, brokerage, and life insurance accounts aren't covered by banking APIs: track them manually with automatic prices.\n\nTrade Republic uses an unofficial API (Android only, 2FA on every sync)."
+    "ajouter_note": "Enable Banking (free, personal use) covers checking accounts via PSD2: French banks, and Revolut via Lithuania. PEA, brokerage, and life insurance accounts aren't covered by banking APIs: track them manually with automatic prices.\n\nTrade Republic uses an unofficial API (Android only, 2FA on every sync).\n\nRevolut Invest (stocks): import the CSV statement, no credentials needed.",
+    "importer_releve": "Import a statement",
+    "revolut_bouton": "Revolut Invest (CSV statement import)"
   },
   "connectionForm": {
     "aide_kraken": "Create an API key on kraken.com → Settings → API with only the \"Query Funds\" permission.",
@@ -569,7 +571,8 @@
     "binance": "Binance",
     "kraken": "Kraken",
     "enablebanking": "Enable Banking (EU banks)",
-    "traderepublic": "Trade Republic"
+    "traderepublic": "Trade Republic",
+    "revolut": "Revolut (CSV import)"
   },
   "backup": {
     "title": "Backup",
@@ -652,7 +655,14 @@
     "tr_historique_indisponible": "Trade Republic transaction history unavailable ({{message}}): deposits and dividends not updated",
     "tr_versements_non_reconnus": "Trade Republic transaction categories not found: deposit history incomplete (see the debug log)",
     "tr_operations_inconnues_one": "{{count}} Trade Republic transaction of an unknown type ignored ({{types}}) — see the debug log",
-    "tr_operations_inconnues_other": "{{count}} Trade Republic transactions of an unknown type ignored ({{types}}) — see the debug log"
+    "tr_operations_inconnues_other": "{{count}} Trade Republic transactions of an unknown type ignored ({{types}}) — see the debug log",
+    "rv_import_seulement": "Revolut is fed by CSV statement import, not by sync.",
+    "rv_fichier_vide": "Empty file.",
+    "rv_format_inconnu": "This file is not a Revolut account statement (missing columns: {{columns}}).",
+    "rv_aucune_operation": "No recognised transaction in this file.",
+    "rv_compte_introuvable": "Target account not found.",
+    "rv_historique_incomplet": "Incomplete history: more shares sold than held for {{tickers}}. Import an \"All time\" statement.",
+    "rv_especes_negatives": "Recomputed {{currency}} cash is negative ({{amount}}): incomplete statement, set to 0."
   },
   "objectives": {
     "a_epargner": "Save {{amount}}/month",
@@ -919,7 +929,9 @@
     "frais_garde_an": "Custody fees / year",
     "modifier": "Edit account",
     "supprimer_bouton": "Delete account",
-    "voir_bouton": "View"
+    "voir_bouton": "View",
+    "importer_releve_revolut": "Import a Revolut statement",
+    "import_note": "Account fed by Revolut statements: each import updates positions, cash and flows, without duplicates. Prices follow Yahoo."
   },
   "propertyDetail": {
     "introuvable": "Property not found.",
@@ -1415,7 +1427,8 @@
     "interets_12m": "Interest over 12 months",
     "dividendes_annee": "Dividends {{year}}",
     "payeurs_titre": "Top payers (12 months)",
-    "note_historique": "Net amounts received on the account, as reported by the sync; each sync imports roughly the last 13 months of history."
+    "note_historique": "Net amounts received on the account, as reported by the sync; each sync imports roughly the last 13 months of history.",
+    "note_releve": "Net amounts received on the account, rebuilt from the imported statements (exchange rate of each transaction's day)."
   },
   "lock": {
     "titre": "Security",
@@ -1428,5 +1441,29 @@
     "deverrouiller": "Unlock",
     "indisponible_titre": "App lock unavailable",
     "indisponible_texte": "No screen lock (passcode, pattern, fingerprint or face) is set up on this device. Set one up in the system settings, then try again."
+  },
+  "revolutImport": {
+    "titre": "Revolut import",
+    "intro": "Revolut has no API for investment accounts: import your Invest account's CSV statement. Positions, cost basis, cash, deposits and dividends are rebuilt from it.",
+    "etapes": "In the Revolut app: Invest → More → Documents → Stocks → your account → Account statement → CSV format → period \"All time\".",
+    "dedoublonnage": "Re-importing a statement updates the account without duplicates: the file replaces the transactions already imported over its period and keeps those outside it.",
+    "choisir_fichier": "Choose the CSV file",
+    "changer_fichier": "Choose another file",
+    "apercu": "Preview",
+    "periode": "From {{from}} to {{to}}: {{count}} recognised transactions out of {{rows}} rows.",
+    "effet": "{{added}} new, {{unchanged}} already imported, {{removed}} removed.",
+    "ignorees": "Skipped (unknown type): \"{{type}}\" × {{count}}",
+    "quantite": "{{quantity}} shares",
+    "pru": "Cost {{pru}}",
+    "especes": "Cash",
+    "compte_cible": "Target account",
+    "nouveau_compte": "New account",
+    "nom_compte": "Account name",
+    "type_compte": "Account type",
+    "importer": "Import",
+    "termine": "Import complete",
+    "termine_ok": "Account up to date.",
+    "lecture_impossible": "Cannot read the file",
+    "import_impossible": "Import failed"
   }
 }
