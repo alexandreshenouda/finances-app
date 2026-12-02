@@ -11,7 +11,7 @@ import { syncKraken, type KrakenCredentials } from './kraken';
 import type { SyncResult } from './types';
 
 /** Connexions dont la synchronisation exige une étape interactive (2FA) → pas de sync silencieuse. */
-export const INTERACTIVE_PROVIDERS: Connection['provider'][] = ['traderepublic', 'fortuneo'];
+export const INTERACTIVE_PROVIDERS: Connection['provider'][] = ['traderepublic', 'fortuneo', 'boursobank'];
 
 /** Connexions alimentées uniquement par import de fichier (relevé CSV) : rien à synchroniser. */
 export const IMPORT_ONLY_PROVIDERS: Connection['provider'][] = ['revolut'];
@@ -55,6 +55,8 @@ async function runConnector(conn: Connection): Promise<SyncResult> {
       throw new Error(i18next.t('errors.tr_2fa_requise'));
     case 'fortuneo':
       throw new Error(i18next.t('errors.ft_sms_requis'));
+    case 'boursobank':
+      throw new Error(i18next.t('errors.bb_2fa_requise'));
     case 'revolut':
       throw new Error(i18next.t('errors.rv_import_seulement'));
   }
@@ -82,6 +84,7 @@ export function persistExternalAccounts(conn: Connection, result: SyncResult): v
       cashBalance: ext.cashBalanceEur ?? (ext.holdings.length > 0 ? 0 : existing?.cashBalance ?? 0),
       connectionId: conn.id,
       externalId: ext.externalId,
+      openingDate: existing?.openingDate ?? ext.openingDate,
       ...(ext.peaDepositsEur !== undefined
         ? { peaDeposits: ext.peaDepositsEur, peaCeiling: ext.peaCeilingEur }
         : {}),

@@ -1,0 +1,7 @@
+{
+  "name": "native-cookies",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pose un cookie dans le magasin de cookies natif utilisé par fetch (connecteur BoursoBank).",
+  "license": "MIT"
+}

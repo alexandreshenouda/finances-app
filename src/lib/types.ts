@@ -94,7 +94,14 @@ export const ALLOCATION_BUCKET_LABELS: Record<AllocationBucket, string> =
   createLabelProxy('allocationBuckets');
 
 /** `revolut` : import de relevés CSV uniquement (aucun identifiant, jamais synchronisé en ligne). */
-export type ConnectorProvider = 'binance' | 'kraken' | 'enablebanking' | 'traderepublic' | 'fortuneo' | 'revolut';
+export type ConnectorProvider =
+  | 'binance'
+  | 'kraken'
+  | 'enablebanking'
+  | 'traderepublic'
+  | 'fortuneo'
+  | 'boursobank'
+  | 'revolut';
 
 /** Devises gérées. L'EUR est la devise de référence : tout est converti en EUR à l'affichage. */
 export type Currency = 'EUR' | 'USD' | 'CHF';

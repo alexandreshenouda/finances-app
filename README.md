@@ -282,6 +282,15 @@ fictif. Thème **Or** (par défaut) :
   courants et livrets sont vérifiés sur un compte réel ; l'assurance-vie et les positions PEA/CTO
   ne le sont pas encore : `node tools/fortuneo-probe.mjs` (sur votre compte, saisie masquée,
   n'affiche que la structure des réponses) sert à les confirmer.
+- **BoursoBank** : connecteur *non officiel* qui rejoue le site client (identifiant + mot de passe
+  tapé sur le clavier virtuel, validation dans l'app BoursoBank quand elle est demandée — nouvel
+  appareil ou nouvelle adresse IP). Importe comptes courants et livrets (soldes), **compte-titres
+  et PEA avec leurs positions** (ISIN, quantité, cours, PRU) et leurs espèces ; pour un PEA, le
+  cumul des versements alimente le plafond, et la date d'ouverture est reprise si elle n'est pas
+  déjà saisie. Avant l'import, on choisit les comptes à importer : ceux déjà suivis via Enable
+  Banking sont pré-décochés pour ne pas être comptés deux fois (choix retenu). Le mot de passe
+  n'est mémorisé (chiffré) que sur demande. Android / iOS uniquement, et seulement avec un build
+  contenant le module natif `modules/native-cookies` (voir plus bas).
 - **Revolut Invest (import CSV)** : Revolut n'a pas d'API pour ses comptes-titres. Dans
   **Paramètres → Connexions → « Revolut Invest (import du relevé CSV) »**, importez le relevé de
   compte exporté depuis l'app Revolut (*Investir → Plus → Documents → Actions → Relevé de compte
@@ -652,9 +661,12 @@ src/
     portfolio.ts       valorisation comptes + construction des séries temporelles
     realestate.ts      estimation des biens, amortissement des crédits (constant/paliers)
     prices/            Yahoo Finance, CoinGecko, JustETF scraper (ETFs & actions) & indice INSEE
-    connectors/        Binance, Kraken, Enable Banking (JWT RS256), Trade Republic, Fortuneo (OAuth PKCE + SMS)
+    connectors/        Binance, Kraken, Enable Banking (JWT RS256), Trade Republic, Fortuneo (OAuth PKCE + SMS), BoursoBank
     imports/           relevés CSV Revolut : compte Actions (journal, PRU) et relevé consolidé
+    nativeCookies.ts   accès au module natif local modules/native-cookies (cookies posés pour fetch)
 
+modules/native-cookies/ module natif Expo local (Kotlin / Swift) : pose un cookie dans le
+                       magasin natif de fetch — requis par le connecteur BoursoBank
 test/                  tests unitaires Vitest des calculs (voir « Tests »), + bouchons
                        des modules natifs dans test/stubs/
 demo/                  générateur du jeu de données fictif + le fichier importable
@@ -690,10 +702,17 @@ est dérivée sans stocker de snapshots. Aucun serveur tiers autre que les API o
   du web-login (téléphone/PIN → code 2FA) et du flux WebSocket. Conséquences : validation 2FA à
   **chaque** synchronisation (pas de synchro silencieuse), fonctionne uniquement en natif Android,
   et **peut casser** si Trade Republic change son protocole ou active son pare-feu applicatif.
+- **BoursoBank** n'a pas d'API pour les particuliers non plus : le connecteur rejoue le site
+  client, comme le projet libre [bourso-api](https://github.com/azerpas/bourso-api) (MIT), dont
+  seul le protocole est repris. Il peut **casser** à chaque changement du site (clavier virtuel,
+  pages de connexion) et échoue alors avec un message explicite plutôt que d'importer des
+  chiffres faux. Il a besoin d'un petit module natif local (`modules/native-cookies`) : le site
+  pose un cookie en JavaScript que le `fetch` de React Native ne sait pas transmettre seul sur
+  Android — d'où un APK récent (le module est compilé par `expo prebuild`, comme le reste).
 - **Yuh** (néobanque suisse) est hors périmètre DSP2 et n'expose pas d'API personnelle : suivi
   manuel uniquement.
-- **CORS** : dans un navigateur, les API Binance, Kraken, Yahoo, Enable Banking, Trade Republic et Fortuneo
-  refusent les appels cross-origin. Ces fonctions marchent dans les apps natives (**Android**,
+- **CORS** : dans un navigateur, les API Binance, Kraken, Yahoo, Enable Banking, Trade Republic,
+  Fortuneo et BoursoBank refusent les appels cross-origin. Ces fonctions marchent dans les apps natives (**Android**,
   **iOS** — pas de CORS en natif ; Trade Republic reste toutefois Android uniquement). Sur le web,
   le suivi manuel et CoinGecko fonctionnent.
 

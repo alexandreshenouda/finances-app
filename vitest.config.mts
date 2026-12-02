@@ -25,6 +25,7 @@ export default defineConfig({
         find: '@react-native-async-storage/async-storage',
         replacement: here('./test/stubs/async-storage.ts'),
       },
+      { find: /^expo$/, replacement: here('./test/stubs/expo.ts') },
       { find: /^react-native$/, replacement: here('./test/stubs/react-native.ts') },
       { find: /^@\/assets\//, replacement: here('./assets/') },
       { find: /^@\//, replacement: here('./src/') },

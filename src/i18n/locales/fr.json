@@ -551,10 +551,11 @@
     "gemini_label": "Google Gemini (InvestCounsel IA)",
     "gemini_actif": "Clé API chiffrée dans le stockage sécurisé de l'appareil",
     "gemini_supprimer_confirm": "La clé API Google Gemini sera effacée du stockage sécurisé de l'appareil.",
-    "ajouter_note": "Enable Banking (gratuit, usage personnel) couvre les comptes courants via DSP2 : banques françaises, et Revolut via la Lituanie. Les PEA, CTO et assurances vie ne sont pas couverts par les API bancaires : suivez-les en manuel avec cours automatiques.\n\nTrade Republic utilise une API non officielle (Android uniquement, 2FA à chaque synchro).\n\nRevolut Invest (actions) : importez le relevé CSV, sans identifiants.",
+    "ajouter_note": "Enable Banking (gratuit, usage personnel) couvre les comptes courants via DSP2 : banques françaises, et Revolut via la Lituanie. Les PEA, CTO et assurances vie ne sont pas couverts par les API bancaires : suivez-les en manuel avec cours automatiques.\n\nTrade Republic utilise une API non officielle (Android uniquement, 2FA à chaque synchro). BoursoBank passe aussi par un connecteur non officiel (comptes, PEA et compte-titres avec positions ; validation possible dans l’app BoursoBank).\n\nRevolut Invest (actions) : importez le relevé CSV, sans identifiants.",
     "importer_releve": "Importer un relevé",
     "revolut_bouton": "Revolut Invest (import du relevé CSV)",
-    "ft_bouton": "Fortuneo (SMS)"
+    "ft_bouton": "Fortuneo (SMS)",
+    "bb_bouton": "+ BoursoBank (non officiel)"
   },
   "connectionForm": {
     "aide_kraken": "Créez une clé API sur kraken.com → Settings → API avec la seule permission « Query Funds ».",
@@ -574,7 +575,8 @@
     "enablebanking": "Enable Banking (banques UE)",
     "traderepublic": "Trade Republic",
     "revolut": "Revolut (import CSV)",
-    "fortuneo": "Fortuneo"
+    "fortuneo": "Fortuneo",
+    "boursobank": "BoursoBank"
   },
   "backup": {
     "title": "Sauvegarde",
@@ -682,7 +684,24 @@
     "ft_code_refuse": "Code SMS refusé ou expiré",
     "ft_positions_ignorees_one": "{{account}} : {{count}} position non reconnue ignorée (voir le journal de debug)",
     "ft_positions_ignorees_other": "{{account}} : {{count}} positions non reconnues ignorées (voir le journal de debug)",
-    "ft_detail_indisponible": "{{account}} non mis à jour : {{message}}"
+    "ft_detail_indisponible": "{{account}} non mis à jour : {{message}}",
+    "bb_2fa_requise": "BoursoBank demande une validation dans son app : utilisez le bouton Reconnecter.",
+    "bb_clavier_inconnu": "Le clavier virtuel de BoursoBank a changé : connexion impossible tant que le connecteur n'est pas mis à jour (voir le journal de debug).",
+    "bb_mot_de_passe_invalide": "Le mot de passe BoursoBank ne contient que des chiffres.",
+    "bb_identifiants_invalides": "Identifiant ou mot de passe BoursoBank invalide.",
+    "bb_http": "BoursoBank : réponse HTTP {{status}}",
+    "bb_page_inattendue": "BoursoBank a renvoyé une page inattendue (le site a peut-être changé ; voir le journal de debug). Essayez de vous connecter une fois sur clients.boursobank.com.",
+    "bb_validation_impossible": "Validation BoursoBank impossible (HTTP {{status}})",
+    "bb_validation_non_geree": "BoursoBank demande une validation par {{type}}, non gérée : seule la validation dans l'app BoursoBank l'est.",
+    "bb_qrcode_requis": "BoursoBank demande de scanner un QR code : validez une connexion sur clients.boursobank.com, puis réessayez.",
+    "bb_delai_depasse": "Délai dépassé : validez la connexion dans l'app BoursoBank",
+    "bb_session_expiree": "Session BoursoBank expirée : reconnectez-vous.",
+    "bb_aucun_compte": "Aucun compte BoursoBank trouvé (voir le journal de debug)",
+    "bb_positions_indisponibles": "Positions de « {{name}} » indisponibles ({{message}}) : compte non mis à jour",
+    "bb_position_illisible": "Position ignorée ({{name}}, quantité illisible)",
+    "bb_cours_introuvable": "Position ignorée ({{name}}) : cours en euros introuvable",
+    "module_cookies_absent": "Cette version de l'app ne contient pas le module natif de cookies : installez un build récent (APK).",
+    "cookie_refuse": "Cookie refusé par le système pour {{url}}"
   },
   "objectives": {
     "a_epargner": "À épargner {{amount}}/mois",
@@ -1516,6 +1535,30 @@
     "connecte_titre": "Fortuneo connecté",
     "import_ok": "{{accounts}} compte(s) importé(s) : {{positions}} position(s).",
     "import_avertissements": "Import terminé. Remarques : {{warnings}}",
+    "connexion_impossible": "Connexion impossible",
+    "echec": "Échec"
+  },
+  "bbConnect": {
+    "avertissement": "Connecteur non officiel : il rejoue le site clients.boursobank.com et peut cesser de fonctionner à tout moment. Fonctionne uniquement dans l'app Android / iOS. BoursoBank peut demander une validation dans son app (nouvel appareil ou nouvelle adresse IP).",
+    "indisponible_web": "Indisponible dans le navigateur (CORS et cookies de session). Ouvrez l'app Android.",
+    "identifiant": "Identifiant client",
+    "mot_de_passe": "Mot de passe (chiffres)",
+    "memoriser": "Mémoriser le mot de passe sur l'appareil",
+    "secret_hint": "Identifiant (et mot de passe si mémorisé) stockés chiffrés sur l'appareil, jamais exportés.",
+    "se_connecter": "Se connecter",
+    "etape_login": "Connexion à BoursoBank…",
+    "approuver_attente": "Ouvrez l'app BoursoBank et validez la connexion en cours…",
+    "etape_recuperation": "Récupération des comptes et des positions…",
+    "renvoyer_demande": "Renvoyer la demande",
+    "demande_renvoyee_titre": "Demande renvoyée",
+    "demande_renvoyee_texte": "Une nouvelle demande de validation vient d'être envoyée.",
+    "choix_titre": "Comptes à importer",
+    "choix_hint": "Décochez les comptes déjà suivis autrement (par exemple via Enable Banking) pour ne pas les compter deux fois. Ce choix est retenu pour les prochaines synchronisations.",
+    "deja_eb": "déjà synchronisé par Enable Banking",
+    "importer": "Importer",
+    "import_ok": "{{accounts}} compte(s) importé(s) : {{positions}} position(s).",
+    "import_avertissements": "Import terminé. Remarques : {{warnings}}",
+    "connecte_titre": "BoursoBank connecté",
     "connexion_impossible": "Connexion impossible",
     "echec": "Échec"
   }

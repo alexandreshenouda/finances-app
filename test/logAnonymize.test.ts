@@ -54,6 +54,23 @@ describe('anonymizeLog — texte libre et URL', () => {
   });
 });
 
+describe('anonymizeLog — BoursoBank', () => {
+  it('masque l’identifiant d’utilisateur des chemins d’API et les identifiants de compte', () => {
+    const url =
+      'GET https://api.boursobank.com/services/api/v1.7/_user_/_61d55b52615fbdf_/trading/accounts/summary/e2f509c466f5294f15abd873dbbf8a62?_host=tradingboard.boursobank.com';
+    const out = anonymizeLog(url);
+    expect(out).toBe(
+      'GET https://api.boursobank.com/services/api/v1.7/_user_/_61•••••••••••df_/trading/accounts/summary/e2f5••••••••••••••••••••••••8a62?_host=tradingboard.boursobank.com'
+    );
+    expect(anonymizeLog(out)).toBe(out);
+  });
+
+  it('masque numéro client et hachage d’utilisateur désignés par leur clé', () => {
+    const out = JSON.parse(anonymizeLog(JSON.stringify({ clientNumber: '12345678', userHash: 'abcdef12', accountKey: 'k1234567' })));
+    expect(out).toEqual({ clientNumber: '12••••78', userHash: 'ab••••12', accountKey: 'k1••••67' });
+  });
+});
+
 describe('anonymizeLog — réponses JSON', () => {
   const transfer = {
     id: '123e4567-e89b-42d3-a456-426614174000',

@@ -49,6 +49,9 @@ export interface ExternalAccount {
   /** PEA : cumul des versements et plafond, si le fournisseur les expose. */
   peaDepositsEur?: number;
   peaCeilingEur?: number;
+  /** Date d'ouverture (YYYY-MM-DD), si le fournisseur l'expose : ne remplace jamais une date
+   *  déjà saisie sur le compte (antériorité PEA / assurance-vie). */
+  openingDate?: string;
 }
 
 export interface SyncResult {

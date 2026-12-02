@@ -80,6 +80,7 @@ export default function RootLayout() {
         <Stack.Screen name="tr-connect" options={{ title: 'Trade Republic' }} />
         <Stack.Screen name="ft-connect" options={{ title: 'Fortuneo' }} />
         <Stack.Screen name="revolut-import" options={{ title: t('revolutImport.titre') }} />
+        <Stack.Screen name="bb-connect" options={{ title: 'BoursoBank' }} />
         <Stack.Screen name="holding-detail" options={{ title: t('holdingDetail.titre'), presentation: 'modal' }} />
       </Stack>
       <ThemedDialogContainer />
