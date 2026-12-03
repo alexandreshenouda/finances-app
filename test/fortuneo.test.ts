@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   base64,
-  EQUIPMENT_QUERY_INLINE,
+  EQUIPMENT_QUERY,
   ftAccountType,
   ftBuildAccounts,
   ftCodeChallenge,
@@ -546,18 +546,60 @@ describe('ftFetchPortfolio', () => {
     expect(equipment.init?.credentials).toBe('include');
   });
 
-  it('se rabat sur la requête sans fragment si le schéma la refuse, et signale une session expirée', async () => {
-    let n = 0;
-    const { session, calls } = await openSession([
-      ['/account-items-bff/graphql', () => (++n === 1 ? json({ errors: [{ message: 'Unknown type "Account"' }] }) : json({ data: { equipment: {} } }))],
-    ]);
+  it('envoie la requête Equipment validée sur un vrai compte : champs en ligne, sans fragment', async () => {
+    const { session, calls } = await openSession([['/account-items-bff/graphql', json({ data: { equipment: {} } })]]);
     expect((await ftFetchPortfolio(session)).accounts).toEqual([]);
-    const second = JSON.parse(String(calls.filter((c) => c.url.includes('graphql'))[1].init?.body));
-    expect(second.query).toBe(EQUIPMENT_QUERY_INLINE);
-    expect(second.query).not.toContain('...Acc');
+    const body = JSON.parse(String(calls.find((c) => c.url.includes('graphql'))!.init?.body));
+    expect(body.query).toBe(EQUIPMENT_QUERY);
+    // Un fragment au type deviné (`on Account`) faisait refuser toute la requête (HTTP 400).
+    expect(body.query).not.toMatch(/fragment|\.\.\./);
+    for (const group of ['lifeInsurance', 'retirementSavingsPlan', 'shareSavingsPlan', 'ordinarySecurities', 'cash', 'current', 'savings']) {
+      expect(body.query).toMatch(new RegExp(`${group} \\{ accounts \\{ id label accountNumber type \\{ label value \\} balance \\{ amount currency \\} \\} \\}`));
+    }
+  });
 
+  it('remonte la raison d’un refus GraphQL (HTTP 400 + errors) au lieu d’un simple « HTTP 400 »', async () => {
+    const { session } = await openSession([
+      ['/account-items-bff/graphql', json({ errors: [{ message: 'Unknown type "Account".', extensions: { code: 'GRAPHQL_VALIDATION_FAILED' } }] }, 400)],
+    ]);
+    await expect(ftFetchPortfolio(session)).rejects.toThrow('Fortuneo a refusé la requête Equipment : Unknown type "Account".');
+  });
+
+  it('signale une session expirée, et une erreur HTTP sans détail GraphQL', async () => {
     const expired = await openSession([['/account-items-bff/graphql', json({}, 401)]]);
     await expect(ftFetchPortfolio(expired.session)).rejects.toThrow('Session Fortuneo expirée');
+
+    const broken = await openSession([['/account-items-bff/graphql', new Response('<html>Bad gateway</html>', { status: 502 })]]);
+    await expect(ftFetchPortfolio(broken.session)).rejects.toThrow('Fortuneo : erreur HTTP 502');
+  });
+
+  it('refus GraphQL en HTTP 200 (data null) : même message ; erreurs partielles : données gardées', async () => {
+    const refused = await openSession([['/account-items-bff/graphql', json({ data: null, errors: [{ message: 'boom' }] })]]);
+    await expect(ftFetchPortfolio(refused.session)).rejects.toThrow('Fortuneo a refusé la requête Equipment : boom');
+
+    const partial = await openSession([
+      ['/account-items-bff/graphql', json({ data: EQUIPMENT.data, errors: [{ message: 'balance indisponible', path: ['equipment'] }] })],
+      ['/life-insurance', json(LIFE)],
+      ['/market-account', json(MARKET)],
+    ]);
+    expect((await ftFetchPortfolio(partial.session)).accounts.length).toBeGreaterThan(0);
+  });
+
+  it('compte espèces rattaché introuvable (requête refusée) : le portefeuille est quand même lu', async () => {
+    const { session } = await openSession([
+      [
+        '/account-items-bff/graphql',
+        (_url, init) =>
+          String(init?.body).includes('accountAdditionalInfos')
+            ? json({ errors: [{ message: 'Cannot query field "accountAdditionalInfos"' }] }, 400)
+            : json(EQUIPMENT),
+      ],
+      ['/life-insurance', json(LIFE)],
+      ['/market-account', json(MARKET)],
+    ]);
+    const snap = await ftFetchPortfolio(session);
+    expect(snap.cashOf).toEqual({});
+    expect(Object.keys(snap.market).length).toBeGreaterThan(0);
   });
 
   it('oublie un cookie expiré par le serveur', async () => {

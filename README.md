@@ -281,7 +281,8 @@ fictif. Thème **Or** (par défaut) :
   doublon). Android uniquement ; pas de synchro silencieuse. Connexion (SMS compris), comptes
   courants et livrets sont vérifiés sur un compte réel ; l'assurance-vie et les positions PEA/CTO
   ne le sont pas encore : `node tools/fortuneo-probe.mjs` (sur votre compte, saisie masquée,
-  n'affiche que la structure des réponses) sert à les confirmer.
+  n'affiche que la structure des réponses) sert à les confirmer. Quand Fortuneo refuse une requête,
+  le message d'erreur et le journal de debug donnent la raison renvoyée par le serveur.
 - **BoursoBank** : connecteur *non officiel* qui rejoue le site client (identifiant + mot de passe
   tapé sur le clavier virtuel, validation dans l'app BoursoBank quand elle est demandée — nouvel
   appareil ou nouvelle adresse IP). Importe comptes courants et livrets (soldes), **compte-titres
