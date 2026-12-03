@@ -276,6 +276,7 @@ export function ListRow({
   last,
   chevron,
   expanded,
+  selected,
 }: {
   title: string;
   subtitle?: string;
@@ -292,6 +293,8 @@ export function ListRow({
   chevron?: boolean;
   /** Ligne d'en-tête repliable : chevron vers le bas (replié) ou le haut (déplié). */
   expanded?: boolean;
+  /** Ligne d'un choix exclusif (liste de sélection) : annoncée comme bouton radio. */
+  selected?: boolean;
 }) {
   const styles = useStyles(makeStyles);
   const pressable = !!onPress && !disabled;
@@ -301,8 +304,12 @@ export function ListRow({
       <Pressable
         onPress={onPress}
         disabled={!pressable}
-        accessibilityRole={pressable ? 'button' : undefined}
-        accessibilityState={expanded === undefined ? undefined : { expanded }}
+        accessibilityRole={selected !== undefined ? 'radio' : pressable ? 'button' : undefined}
+        accessibilityState={
+          expanded === undefined && selected === undefined
+            ? undefined
+            : { ...(expanded === undefined ? {} : { expanded }), ...(selected === undefined ? {} : { checked: selected, selected }) }
+        }
         accessibilityLabel={[title, subtitle, value, valueSub].filter(Boolean).join(', ')}
         style={({ pressed }) => [styles.listRow, pressed && styles.listRowPressed]}
       >

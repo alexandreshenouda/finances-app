@@ -11,6 +11,7 @@ import {
   type WatchlistEntry,
 } from './aiCounsel';
 import i18next, { detectDeviceLanguage, type Language } from './i18n';
+import { applyAccountMerge, planAccountMerge, type AccountMergePlan } from './accountMerge';
 import { accountGain } from './portfolio';
 import {
   DEFAULT_FX_RATES,
@@ -129,6 +130,9 @@ interface AppState extends AppData {
 
   upsertAccount: (a: Partial<Account> & { name: string; type: Account['type'] }) => Account;
   deleteAccount: (id: string) => void;
+  /** Fusionne un compte manuel dans un compte synchronisé (qui fait foi) et supprime le compte
+   *  manuel — voir `accountMerge.ts`. Renvoie le plan appliqué, `undefined` si la paire est invalide. */
+  mergeAccounts: (sourceId: string, targetId: string) => AccountMergePlan | undefined;
 
   upsertProperty: (p: Partial<Property> & { name: string; kind: Property['kind']; purchasePrice: number; purchaseDate: string }) => Property;
   deleteProperty: (id: string) => void;
@@ -328,6 +332,12 @@ export const useStore = create<AppState>()(
           cashFlows: s.cashFlows.filter((f) => f.accountId !== id),
           investmentOps: s.investmentOps.filter((o) => o.accountId !== id),
         })),
+
+      mergeAccounts: (sourceId, targetId) => {
+        const plan = planAccountMerge(get(), sourceId, targetId);
+        if (plan) set((s) => applyAccountMerge(s, plan));
+        return plan;
+      },
 
       upsertProperty: (p) => {
         const existing = p.id ? get().properties.find((x) => x.id === p.id) : undefined;

@@ -63,6 +63,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="account/[id]" options={{ title: t('accounts.title') }} />
         <Stack.Screen name="account-form" options={{ title: t('accountForm.titre_new'), presentation: 'modal' }} />
+        <Stack.Screen name="account-merge" options={{ title: t('accountMerge.titre'), presentation: 'modal' }} />
         <Stack.Screen name="holding-form" options={{ title: t('holdingForm.titre_new'), presentation: 'modal' }} />
         <Stack.Screen name="property/[id]" options={{ title: t('realEstate.title') }} />
         <Stack.Screen name="property-form" options={{ title: t('propertyForm.titre_new'), presentation: 'modal' }} />

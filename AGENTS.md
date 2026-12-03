@@ -644,6 +644,23 @@ Documents → Stocks → Account statement → CSV). Fortuneo, by contrast, has 
   unticked by default when an Enable Banking connection exists (they'd be counted twice), as are
   accounts with no balance and no transaction (`defaultSelection`).
 
+## Merging a manual account into a synced one (`src/lib/accountMerge.ts`, `src/app/account-merge.tsx`)
+- Only **manual → synced** (`canMergeInto`: source without `connectionId`, target with one). The
+  screen opens from either account's detail (button shown when `mergeCandidates` is non-empty) and
+  always treats the manual one as the source; the source account is deleted afterwards.
+- **The synced account is the master.** `planAccountMerge` (pure, previewed in the UI) then
+  `store.mergeAccounts` → `applyAccountMerge`:
+  - snapshots: the source's are moved (`accountId` rewritten, `gain`/`cost` kept) only when dated
+    **strictly before** the target's first snapshot (`syncedFrom`); later ones are dropped;
+  - cash flows: same rule against the target's first flow (`flowsFrom` — connectors import flow
+    history older than their first snapshot), and never a duplicate `externalId`;
+  - investment ops: moved (deduped by `externalId`) only if the target keeps a ledger itself;
+  - holdings of the source are deleted (the connector owns the target's lines and would delete
+    moved ones at the next sync); target name / type / currency / cash / ids are kept;
+  - `MERGE_FILLABLE_FIELDS` (institution, openingDate, ownershipPct, fees, peaDeposits) are
+    copied only where the target has `undefined`.
+- An entity that gains an `accountId` reference must be handled there too (and in `deleteAccount`).
+
 ## Connector holdings are updated in place (`persistExternalAccounts`)
 Lines are matched to the existing ones by `holdingMatchKey` (`sourceKey` → ISIN → symbol → name)
 and updated **in place** (same id): classification (`sectorWeights`, `countryWeights`,
