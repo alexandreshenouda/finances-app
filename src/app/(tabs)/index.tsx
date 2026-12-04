@@ -14,7 +14,7 @@ import { Button, Card, Checkbox, EmptyState, PeriodChips, Pill, SectionTitle, Se
 import { C, CONTENT, FONT, TABULAR, useStyles } from '@/constants/theme';
 import { syncAllConnections } from '@/lib/connectors';
 import { formatEur, formatPct } from '@/lib/format';
-import { accountCurrentValue, accountGain, accountShare, performanceSeries, seriesDelta } from '@/lib/portfolio';
+import { accountCurrentValue, accountShare, latentGainTotal, performanceSeries, seriesDelta } from '@/lib/portfolio';
 import { refreshAllPrices } from '@/lib/prices';
 import { houseIndexSeries, refreshHouseIndex } from '@/lib/prices/houseIndex';
 import { buildPatrimoineSeries, consoDebtEur, realEstateTotals } from '@/lib/realestate';
@@ -152,11 +152,16 @@ export default function Dashboard() {
     [chartMode, active, snapshots, series, period]
   );
   const displayPoints = perf?.points ?? series;
-  const latentLast = perf?.basis === 'latent' ? perf.points[perf.points.length - 1] : undefined;
-  const hasCostBasis = useMemo(
-    () => active.some((a) => accountGain(a, holdings, rates) !== undefined),
-    [active, holdings, rates]
-  );
+  // +/- value latente actuelle (lignes avec PRU), même quand son historique est trop court pour
+  // tracer la courbe : le badge s'affiche en mode % dès qu'elle est calculable.
+  const latentGainNow = useMemo(() => latentGainTotal(active, holdings, rates), [active, holdings, rates]);
+  const latestLatent = perf?.basis === 'latent' ? perf.points[perf.points.length - 1] : undefined;
+  const latentBadge =
+    perf === undefined
+      ? undefined
+      : latestLatent
+        ? { abs: latestLatent.rawValue!, pct: latestLatent.value }
+        : latentGainNow;
 
   const byType = useMemo(() => {
     const m = new Map<AccountType, number>();
@@ -233,7 +238,7 @@ export default function Dashboard() {
   }, [navigation, onRefresh, refreshing, styles, t]);
 
   const deltaColor = delta.abs >= 0 ? C.positive : C.negative;
-  const latentColor = (latentLast?.rawValue ?? 0) >= 0 ? C.positive : C.negative;
+  const latentColor = (latentBadge?.abs ?? 0) >= 0 ? C.positive : C.negative;
 
   return (
     <ScrollView
@@ -272,12 +277,12 @@ export default function Dashboard() {
               : t('index.brut_credits', { amount: formatEur(debtTotal) })}
           </Text>
         )}
-        {latentLast ? (
+        {latentBadge ? (
           <View style={styles.deltaRow}>
             <Pill
               color={latentColor}
-              text={`${latentLast.rawValue! >= 0 ? '+' : ''}${formatEur(latentLast.rawValue!)}  ·  ${formatPct(
-                latentLast.value,
+              text={`${latentBadge.abs >= 0 ? '+' : ''}${formatEur(latentBadge.abs)}  ·  ${formatPct(
+                latentBadge.pct,
                 true
               )}`}
             />
@@ -300,7 +305,7 @@ export default function Dashboard() {
           <Text style={styles.worthNote}>
             {perf.basis === 'latent'
               ? t('chart.perf_latente_note')
-              : hasCostBasis
+              : latentGainNow
                 ? t('chart.perf_latente_en_cours')
                 : t('chart.perf_solde_note')}
           </Text>
