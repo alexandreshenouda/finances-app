@@ -1,6 +1,6 @@
 ---
 name: budget
-description: "Budget feature of finances-app. Use before editing src/lib/budget.ts, src/app/(tabs)/budget.tsx, src/app/budget-form.tsx, BudgetItem / budgetItems / budgetIncludeLoans, actualSavings, budgetRule (50/30/20), loanBudgetLines, DonutChart, or the budget_* insights in computeBudgetInsights (diversification.ts)."
+description: "Budget feature of finances-app. Use before editing src/lib/budget.ts, src/lib/budgetFlow.ts, src/components/BudgetFlowChart.tsx (Sankey flow diagram), src/app/(tabs)/budget.tsx, src/app/budget-form.tsx, BudgetItem / budgetItems / budgetIncludeLoans, actualSavings, budgetRule (50/30/20), loanBudgetLines, DonutChart, or the budget_* insights in computeBudgetInsights (diversification.ts)."
 ---
 
 # Budget tab
@@ -8,9 +8,10 @@ description: "Budget feature of finances-app. Use before editing src/lib/budget.
 Area notes split out of `AGENTS.md`, whose cross-cutting rules (privacy mode, `useStyles`, i18n, `tracedFetch`, tests) still apply. Update this file in the same commit when the code it describes changes.
 
 ## Budget tab (`src/lib/budget.ts`, `src/app/(tabs)/budget.tsx`, `src/app/budget-form.tsx`)
-- The tab has two sections behind a `SectionSwitcher`: **Vue d'ensemble** (`synthese`: capacity,
-  split, theoretical vs actual savings, 50/30/20, objectives, categories, advice) and **Postes**
-  (`postes`: the three item groups + the "include loans" option). With no item the switcher is
+- The tab has three sections behind a `SectionSwitcher`: **Vue d'ensemble** (`synthese`: capacity,
+  split, theoretical vs actual savings, 50/30/20, objectives, categories, advice), **Flux**
+  (`flux`: the Sankey diagram, see below) and **Postes** (`postes`: the three item groups + the
+  "include loans" option). With no item the switcher is
   hidden and the Postes section is shown directly under an `EmptyState`.
 - **Postes** view: `Liste` / `Par catégorie` (`Segmented`, local state, default by category). Each
   kind group folds via its `GroupHeader` (`onPress` + `expanded`), each category via a `ListRow`
@@ -19,6 +20,23 @@ Area notes split out of `AGENTS.md`, whose cross-cutting rules (privacy mode, `u
   which `PieChart` now wraps) switching between vital / wants and by category. Category colors
   reuse `ACCOUNT_TYPE_COLORS` values (theme-aware); categories beyond the palette are summed
   into a grey "autres" slice.
+- **Flux diagram** (`src/lib/budgetFlow.ts`, `src/components/BudgetFlowChart.tsx`), modelled on
+  Finary's budget calculator: income → `budget` node → groups (`essential` / `discretionary` /
+  `saving` / `unallocated`) → categories, plus a 5th column of individual lines in the
+  `lines` detail (income is then shown line by line too). `budgetFlow(lines, detail)` builds a
+  **balanced** graph from `budgetLines()`: outflows above income come from a `deficit` source
+  node, a positive remainder goes to `unallocated`. `layoutFlow()` does all the pixel math
+  (node height ∝ amount, each node reserves at least `minSlot` px so labels never overlap,
+  columns centered); `flowConnected()` gives the nodes lit when one is tapped (never traverses
+  the budget node unless it is the one tapped). The component only draws: ribbons are thick
+  stroked Bézier center lines (`linkPath`), group colors match the "Où vont vos revenus" card
+  (`flowGroupColor`). Under `MIN_STEP` px per column it scrolls horizontally instead of
+  squeezing labels.
+  - Tap targets are absolutely positioned RN `Pressable`s over the `Svg`, **not** `onPress` on
+    SVG elements: on web react-native-svg forwards responder props to the DOM (console errors)
+    and the transparent hit `Rect`s were visibly drawn.
+  - SVG `Text` needs an explicit `fontFamily` on web (`SVG_FONT`), otherwise the browser falls
+    back to a serif font.
 - `BudgetItem` (`types.ts`): `kind` (`income` / `expense` / `saving`), `amount` in EUR per
   `frequency` (`monthly` / `quarterly` / `yearly`), `category` (`BUDGET_CATEGORIES[kind]`), and
   `essential` (dépense vitale, expenses only; pre-ticked from `BUDGET_ESSENTIAL_DEFAULT`).

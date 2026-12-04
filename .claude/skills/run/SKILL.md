@@ -32,6 +32,11 @@ node_modules/.bin/expo start --web --port 8090 &   # NOT `npx expo` — the rtk 
 timeout 60 bash -c 'until curl -sf http://localhost:8090 >/dev/null; do sleep 1; done'
 ```
 
+Running from a Claude worktree (`.claude/worktrees/<name>/`) works: `metro.config.js` blocks
+only the worktrees *under its own root*. (It used to match `.claude/worktrees/` anywhere in the
+path, so a Metro started inside a worktree blocked every file — "Unable to resolve module
+./node_modules/expo-router/entry".) Run `npm install` in the worktree first.
+
 Metro can segfault on the very first bundle right after "Starting Metro Bundler" —
 flaky env crash, not a code error. Just re-run.
 

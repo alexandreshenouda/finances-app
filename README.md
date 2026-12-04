@@ -140,7 +140,7 @@ fictif. Thème **Or** (par défaut) :
 
 **Navigation : 5 onglets**
 - **Synthèse** · **Patrimoine** (rubriques *Comptes*, *Immobilier*, *Emprunts*) · **Budget**
-  (rubriques *Vue d'ensemble*, *Postes*) ·
+  (rubriques *Vue d'ensemble*, *Flux*, *Postes*) ·
   **Analyse** (rubriques *Diversification*, *IA*) · **Paramètres**. Les rubriques d'un onglet se
   choisissent par des puces en haut de l'écran ; Immobilier, Emprunts, Diversification et IA
   restent masquables dans **Paramètres → Affichage**.
@@ -162,6 +162,11 @@ fictif. Thème **Or** (par défaut) :
 - **Repère 50 / 30 / 20** (besoins / envies / épargne) et **effort mensuel demandé par vos
   objectifs datés** rapporté à votre capacité.
 - **Graphes de répartition des dépenses** (anneau) : vital / envies ou par catégorie.
+- **Diagramme de flux** (rubrique *Flux*, diagramme de Sankey) : les revenus convergent vers le
+  budget puis se répartissent en dépenses vitales, autres dépenses, épargne programmée et reste
+  non affecté, détaillés par catégorie ou poste par poste. Toucher un bloc isole ses flux et
+  affiche son montant et sa part des revenus ; un budget déficitaire fait apparaître un flux
+  « Déficit ». Plus large que l'écran d'un téléphone, le diagramme défile horizontalement.
 - **Postes repliables** : revenus, dépenses et épargne se replient, avec un affichage en liste
   ou groupé par catégorie (sous-total par catégorie, elle-même repliable).
 - **Conseils budget** intégrés aux autres recommandations (rubrique Diversification, filtre
@@ -668,6 +673,7 @@ src/
     aiCounsel.ts       moteur InvestCounsel AI : données Yahoo multi-échelle, indicateurs techniques, cône de projection et API Gemini
     accountMerge.ts    fusion d'un compte manuel dans un compte synchronisé (plan + application)
     budget.ts          budget récurrent : capacité d'épargne, épargne constatée, repère 50/30/20
+    budgetFlow.ts      diagramme de flux du budget (Sankey) : graphe équilibré et mise en page
     portfolio.ts       valorisation comptes + construction des séries temporelles
     realestate.ts      estimation des biens, amortissement des crédits (constant/paliers)
     prices/            Yahoo Finance, CoinGecko, JustETF scraper (ETFs & actions) & indice INSEE

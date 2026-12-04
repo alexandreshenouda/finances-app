@@ -1,9 +1,11 @@
 /** Onglet Budget : entrées / sorties d'argent récurrentes, capacité d'épargne, comparaison
- *  à l'épargne réellement constatée sur les comptes, repère 50/30/20, effort des objectifs. */
+ *  à l'épargne réellement constatée sur les comptes, repère 50/30/20, effort des objectifs,
+ *  diagramme de flux (Sankey) des revenus vers les dépenses et l'épargne. */
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { BudgetFlowChart } from '@/components/BudgetFlowChart';
 import { InsightCard } from '@/components/InsightCard';
 import { DonutChart } from '@/components/PieChart';
 import { SectionSwitcher } from '@/components/sections/SectionSwitcher';
@@ -35,6 +37,7 @@ import {
   type BudgetLine,
   type SavingsPeriod,
 } from '@/lib/budget';
+import { FLOW_DETAILS, type FlowDetail } from '@/lib/budgetFlow';
 import { netContributions } from '@/lib/cashflows';
 import { computeBudgetInsights } from '@/lib/diversification';
 import { formatEur, formatPct } from '@/lib/format';
@@ -48,8 +51,8 @@ import {
   type BudgetKind,
 } from '@/lib/types';
 
-/** Rubriques de l'onglet : diagnostics d'un côté, saisie des postes de l'autre. */
-const BUDGET_SECTIONS = ['synthese', 'postes'] as const;
+/** Rubriques de l'onglet : diagnostics, diagramme de flux, saisie des postes. */
+const BUDGET_SECTIONS = ['synthese', 'flux', 'postes'] as const;
 type BudgetSection = (typeof BUDGET_SECTIONS)[number];
 
 const POSTES_VIEWS = ['liste', 'categories'] as const;
@@ -110,6 +113,7 @@ export default function Budget() {
   const [selected, setSelected] = useState<BudgetSection>('synthese');
   const [postesView, setPostesView] = useState<(typeof POSTES_VIEWS)[number]>('categories');
   const [splitChart, setSplitChart] = useState<(typeof SPLIT_CHARTS)[number]>('vital');
+  const [flowDetail, setFlowDetail] = useState<FlowDetail>('categories');
   // Clés repliées : `income` / `expense` / `saving` pour un groupe entier, `kind:catégorie`
   // pour une catégorie. Tout est déplié par défaut.
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
@@ -212,7 +216,11 @@ export default function Budget() {
           options={BUDGET_SECTIONS}
           value={section}
           onChange={setSelected}
-          labels={{ synthese: t('budget.rubrique_synthese'), postes: t('budget.rubrique_postes') }}
+          labels={{
+            synthese: t('budget.rubrique_synthese'),
+            flux: t('budget.rubrique_flux'),
+            postes: t('budget.rubrique_postes'),
+          }}
         />
       )}
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -408,6 +416,23 @@ export default function Budget() {
                   ))}
                 </>
               )}
+          </FadeInView>
+        )}
+
+        {section === 'flux' && (
+          <FadeInView key="flux">
+            <Card>
+              <Text style={styles.cardTitle}>{t('budget.flux_titre')}</Text>
+              <Segmented
+                options={FLOW_DETAILS}
+                value={flowDetail}
+                onChange={setFlowDetail}
+                labels={{ categories: t('budget.vue_categories'), lines: t('budget.flux_vue_postes') }}
+                style={{ marginBottom: 12 }}
+              />
+              <BudgetFlowChart lines={lines} detail={flowDetail} />
+              <Text style={styles.note}>{t('budget.flux_note')}</Text>
+            </Card>
           </FadeInView>
         )}
 
