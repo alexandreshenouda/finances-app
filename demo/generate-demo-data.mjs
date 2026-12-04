@@ -553,6 +553,9 @@ const data = {
   savedProjections, budgetItems, cashFlows: cashFlows.sort((a, b) => (a.date < b.date ? -1 : 1)),
   // Journal des relevés importés (CSV Revolut) : aucun compte de démo n'est alimenté par import.
   investmentOps: [],
+  // Profil de référence de la Diversification (+ répartition du profil « Personnalisé », en %).
+  riskProfile: 'equilibre',
+  customAllocation: { liquidites: 15, fonds_euro_per: 25, actions_marches: 55, crypto: 5 },
 };
 writeFileSync(OUT, `${JSON.stringify(data, null, 2)}\n`);
 

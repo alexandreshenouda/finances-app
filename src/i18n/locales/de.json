@@ -234,12 +234,21 @@
     "budget_precaution_mismatch_why": "Die Zielhöhe des Sicherheitspolsters hängt direkt von den notwendigen Ausgaben ab: Eine veraltete Basis ergibt ein zu niedriges oder zu hohes Ziel.",
     "budget_precaution_mismatch_action": "Öffnen Sie das Ziel „Notfallfonds“ und nutzen Sie „Beträge aus meinem Budget übernehmen“, um es anzugleichen.",
     "pea_ceiling_deposits_obs": "Sie haben {{deposits}} in Ihren PEA „{{name}}“ eingezahlt, also {{pct}} der Grenze von {{ceiling}}: Es sind noch {{remaining}} an Einzahlungen möglich.",
-    "pea_ceiling_reached_obs": "Sie haben {{deposits}} in Ihren PEA „{{name}}“ eingezahlt: Die Einzahlungsgrenze von {{ceiling}} ist erreicht."
+    "pea_ceiling_reached_obs": "Sie haben {{deposits}} in Ihren PEA „{{name}}“ eingezahlt: Die Einzahlungsgrenze von {{ceiling}} ist erreicht.",
+    "perso_titre": "Meine Zielaufteilung",
+    "perso_hint": "Verteilen Sie 100 % auf die vier Bereiche. Immobilien und „Sonstige“ Konten bleiben außerhalb des Modells.",
+    "perso_champ": "Zielanteil: {{bucket}}",
+    "perso_total": "Summe",
+    "perso_total_ko": "Die Summe beträgt {{total}}: Sie muss 100 % ergeben.",
+    "perso_invalide": "Geben Sie in jedem Bereich einen Prozentsatz zwischen 0 und 100 ein.",
+    "perso_non_enregistre": "Nicht gespeicherte Änderungen.",
+    "perso_enregistrer": "Aufteilung speichern"
   },
   "riskProfiles": {
     "prudent": "Defensiv",
     "equilibre": "Ausgewogen",
-    "dynamique": "Dynamisch"
+    "dynamique": "Dynamisch",
+    "personnalise": "Individuell"
   },
   "allocationBuckets": {
     "liquidites": "Liquidität",

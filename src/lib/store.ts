@@ -13,13 +13,17 @@ import {
 import i18next, { detectDeviceLanguage, type Language } from './i18n';
 import { accountGain } from './portfolio';
 import {
+  DEFAULT_CUSTOM_ALLOCATION,
   DEFAULT_FX_RATES,
   DEFAULT_PROJECTION_SETTINGS,
+  isRiskProfile,
+  sanitizeCustomAllocation,
   type Account,
   type BudgetItem,
   type CashFlow,
   type ChartMode,
   type Connection,
+  type CustomAllocation,
   type FxRates,
   type Holding,
   type HousePricePoint,
@@ -46,6 +50,10 @@ export interface AppData {
   budgetItems?: BudgetItem[];
   cashFlows?: CashFlow[];
   investmentOps?: InvestmentOp[];
+  /** Profil de référence de la Diversification et répartition personnalisée (en %). Absents des
+   * anciens exports : l'import garde alors le réglage en place. */
+  riskProfile?: RiskProfile;
+  customAllocation?: CustomAllocation;
 }
 
 interface AppState extends AppData {
@@ -97,6 +105,9 @@ interface AppState extends AppData {
   /** Profil de risque déclaratif pour les suggestions de répartition. Défaut : équilibré. */
   riskProfile: RiskProfile;
   setRiskProfile: (p: RiskProfile) => void;
+  /** Répartition cible du profil `personnalise`, en % par poche (somme = 100). */
+  customAllocation: CustomAllocation;
+  setCustomAllocation: (a: CustomAllocation) => void;
 
   /** Période affichée par défaut à l'ouverture (courbes et +/- value). */
   defaultPeriod: Period;
@@ -259,6 +270,8 @@ export const useStore = create<AppState>()(
 
       riskProfile: 'equilibre',
       setRiskProfile: (p) => set({ riskProfile: p }),
+      customAllocation: DEFAULT_CUSTOM_ALLOCATION,
+      setCustomAllocation: (a) => set({ customAllocation: a }),
 
       defaultPeriod: '1A',
       setDefaultPeriod: (p) => set({ defaultPeriod: p }),
@@ -510,6 +523,7 @@ export const useStore = create<AppState>()(
           aiCustomPreprompt: undefined,
           aiReports: {},
           riskProfile: 'equilibre',
+          customAllocation: DEFAULT_CUSTOM_ALLOCATION,
           defaultPeriod: '1A',
           chartMode: 'value',
           privacyMode: false,
@@ -543,7 +557,8 @@ export const useStore = create<AppState>()(
         })),
 
       // Rétro-compatible : les exports antérieurs n'ont ni currency ni immobilier (absent = défaut).
-      importData: (data) =>
+      importData: (data) => {
+        const customAllocation = sanitizeCustomAllocation(data.customAllocation);
         set({
           accounts: data.accounts ?? [],
           holdings: data.holdings ?? [],
@@ -556,7 +571,11 @@ export const useStore = create<AppState>()(
           budgetItems: data.budgetItems ?? [],
           cashFlows: data.cashFlows ?? [],
           investmentOps: data.investmentOps ?? [],
-        }),
+          // Réglages : une valeur invalide ou absente (ancien export) ne remplace pas l'actuelle.
+          ...(isRiskProfile(data.riskProfile) ? { riskProfile: data.riskProfile } : {}),
+          ...(customAllocation ? { customAllocation } : {}),
+        });
+      },
     }),
     {
       name: 'patrimoine.data',
@@ -586,6 +605,7 @@ export const useStore = create<AppState>()(
         aiCustomPreprompt: s.aiCustomPreprompt,
         aiReports: s.aiReports,
         riskProfile: s.riskProfile,
+        customAllocation: s.customAllocation,
         defaultPeriod: s.defaultPeriod,
         chartMode: s.chartMode,
         privacyMode: s.privacyMode,
@@ -622,7 +642,12 @@ useStore.subscribe((s) => {
 useStore.subscribe((s) => setTheme(s.theme));
 
 export function exportData(): AppData {
-  const { accounts, holdings, snapshots, connections, properties, loans, objectives, savedProjections, budgetItems, cashFlows, investmentOps } =
-    useStore.getState();
-  return { accounts, holdings, snapshots, connections, properties, loans, objectives, savedProjections, budgetItems, cashFlows, investmentOps };
+  const {
+    accounts, holdings, snapshots, connections, properties, loans, objectives, savedProjections, budgetItems, cashFlows,
+    investmentOps, riskProfile, customAllocation,
+  } = useStore.getState();
+  return {
+    accounts, holdings, snapshots, connections, properties, loans, objectives, savedProjections, budgetItems, cashFlows,
+    investmentOps, riskProfile, customAllocation,
+  };
 }

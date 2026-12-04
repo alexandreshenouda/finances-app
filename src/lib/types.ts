@@ -80,11 +80,14 @@ export function setAccountTypeColors(themeName: 'classique' | 'or'): void {
 /** Profil de risque déclaratif utilisé par les suggestions de répartition (voir
  * `diversification.ts`) : une préférence choisie par l'utilisateur, pas une évaluation
  * d'adéquation réglementaire. */
-export type RiskProfile = 'prudent' | 'equilibre' | 'dynamique';
+export type RiskProfile = 'prudent' | 'equilibre' | 'dynamique' | 'personnalise';
+
+/** Profils dont la répartition cible est fixée par l'app (`personnalise` = celle de l'utilisateur). */
+export type PresetRiskProfile = Exclude<RiskProfile, 'personnalise'>;
 
 export const RISK_PROFILE_LABELS: Record<RiskProfile, string> = createLabelProxy('riskProfiles');
 
-export const RISK_PROFILE_ORDER: RiskProfile[] = ['prudent', 'equilibre', 'dynamique'];
+export const RISK_PROFILE_ORDER: RiskProfile[] = ['prudent', 'equilibre', 'dynamique', 'personnalise'];
 
 /** Grandes poches utilisées pour comparer la répartition actuelle à un profil de référence
  * (voir `diversification.ts`) — regroupement d'`AccountType`, pas une classe d'actif réelle. */
@@ -92,6 +95,40 @@ export type AllocationBucket = 'liquidites' | 'fonds_euro_per' | 'actions_marche
 
 export const ALLOCATION_BUCKET_LABELS: Record<AllocationBucket, string> =
   createLabelProxy('allocationBuckets');
+
+export const ALLOCATION_BUCKET_ORDER: AllocationBucket[] = ['liquidites', 'fonds_euro_per', 'actions_marches', 'crypto'];
+
+/** Répartition cible du profil `personnalise`, **en %** par poche (somme = 100 une fois
+ * enregistrée ; un import mal formé est renormalisé au calcul). */
+export type CustomAllocation = Record<AllocationBucket, number>;
+
+/** Point de départ de la répartition personnalisée : celle du profil équilibré. */
+export const DEFAULT_CUSTOM_ALLOCATION: CustomAllocation = {
+  liquidites: 20,
+  fonds_euro_per: 35,
+  actions_marches: 40,
+  crypto: 5,
+};
+
+/** Valide une répartition venue de l'extérieur (import) : chaque poche est un nombre fini ≥ 0 et
+ * la somme est > 0. Renvoie `null` sinon — l'appelant garde alors sa valeur actuelle. */
+export function sanitizeCustomAllocation(value: unknown): CustomAllocation | null {
+  if (!value || typeof value !== 'object') return null;
+  const src = value as Record<string, unknown>;
+  const out = {} as CustomAllocation;
+  let sum = 0;
+  for (const bucket of ALLOCATION_BUCKET_ORDER) {
+    const v = src[bucket];
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) return null;
+    out[bucket] = v;
+    sum += v;
+  }
+  return sum > 0 ? out : null;
+}
+
+export function isRiskProfile(value: unknown): value is RiskProfile {
+  return typeof value === 'string' && (RISK_PROFILE_ORDER as string[]).includes(value);
+}
 
 /** `revolut` : import de relevés CSV uniquement (aucun identifiant, jamais synchronisé en ligne). */
 export type ConnectorProvider =
