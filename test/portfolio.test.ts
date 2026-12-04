@@ -12,6 +12,7 @@ import {
   holdingValue,
   holdingValueEur,
   lastSnapshot,
+  latentGainTotal,
   performanceSeries,
   periodStart,
   seriesDelta,
@@ -123,6 +124,30 @@ describe('accountShare / accountOwnedValue', () => {
     const acc = account({ ownershipPct: 40, cashBalance: 1000 });
     expect(accountCurrentValue(acc, [], [], RATES)).toBe(1000);
     expect(accountOwnedValue(acc, [], [], RATES)).toBeCloseTo(400, 10);
+  });
+});
+
+describe('latentGainTotal', () => {
+  it('somme gains et prix de revient pondérés par la quote-part, puis rapporte l’un à l’autre', () => {
+    const a = account({});
+    const sci = account({ ownershipPct: 50 });
+    const cash = account({}); // aucune ligne avec PRU : ignoré
+    const lines = [
+      holding({ accountId: a.id, quantity: 10, buyPrice: 100, unitPrice: 130 }), // +300 sur 1000
+      holding({ accountId: sci.id, quantity: 20, buyPrice: 100, unitPrice: 90 }), // -200 sur 2000, ×0,5
+      holding({ accountId: cash.id, quantity: 5, unitPrice: 40 }),
+    ];
+    const total = latentGainTotal([a, sci, cash], lines, RATES);
+    const gain = 300 - 200 * 0.5;
+    const cost = 1000 + 2000 * 0.5;
+    expect(total?.abs).toBeCloseTo(gain, 10);
+    expect(total?.pct).toBeCloseTo((gain / cost) * 100, 10);
+  });
+
+  it('renvoie undefined sans aucune ligne avec PRU', () => {
+    const a = account({});
+    expect(latentGainTotal([a], [holding({ accountId: a.id, quantity: 1, unitPrice: 10 })], RATES)).toBeUndefined();
+    expect(latentGainTotal([], [], RATES)).toBeUndefined();
   });
 });
 

@@ -22,7 +22,7 @@ import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-nativ
 import { useTranslation } from 'react-i18next';
 import { C, FONT, useStyles } from '@/constants/theme';
 import { formatDate, formatEur, formatPct } from '@/lib/format';
-import type { SeriesPoint } from '@/lib/portfolio';
+import { seriesDelta, type SeriesPoint } from '@/lib/portfolio';
 import type { ChartMode } from '@/lib/types';
 
 const H = 200;
@@ -151,6 +151,8 @@ export function LineChart({
   // déréférencer sans ce garde-fou — c'était le crash « Cannot read property
   // 'value' of undefined » sur Android.
   const touched = touchIdx !== null ? (points[touchIdx] ?? null) : null;
+  // Mode valeur : variation du point inspecté depuis le début de la période affichée.
+  const touchedDelta = touched && !isPct ? seriesDelta([points[0], touched]) : null;
   /** Couleur d'un point : thème au-dessus de 0 %, rouge en dessous (mode performance uniquement). */
   const colorAt = (v: number) => (isPct && v < 0 ? C.negative : color);
   const strokePaint = isPct ? `url(#${strokeId})` : color;
@@ -159,13 +161,20 @@ export function LineChart({
     <View ref={wrapRef} style={styles.wrap} onLayout={onLayout}>
       <View style={styles.tooltipRow}>
         {touched ? (
-          <Text style={styles.tooltipText}>
+          <Text style={styles.tooltipText} numberOfLines={1}>
             {formatDate(touched.date)} ·{' '}
             <Text style={{ color: isPct ? colorAt(touched.value) : C.text, fontWeight: '700' }}>
               {isPct ? formatPct(touched.value, true) : formatEur(touched.value)}
             </Text>
             {isPct && touched.rawValue !== undefined && (
               <Text style={styles.tooltipRaw}>{`  ${formatEur(touched.rawValue)}`}</Text>
+            )}
+            {touchedDelta && (
+              <Text style={{ color: touchedDelta.abs >= 0 ? C.positive : C.negative }}>
+                {`  ${touchedDelta.abs >= 0 ? '+' : ''}${formatEur(touchedDelta.abs)}${
+                  touchedDelta.pct !== undefined ? ` (${formatPct(touchedDelta.pct, true)})` : ''
+                }`}
+              </Text>
             )}
           </Text>
         ) : (

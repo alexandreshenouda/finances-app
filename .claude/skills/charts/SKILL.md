@@ -24,7 +24,9 @@ and relative performance over time (in %).
 - SVG gradient ids are per-instance (`useId`) because several charts can share a page
   (Synthèse + `ProjectionCard`) and ids are document-global on web.
 - The tooltip also shows `SeriesPoint.rawValue` (the currency amount behind the %), set by
-  `toPerformanceSeries`.
+  `toPerformanceSeries`. In `'value'` mode it shows instead the touched point's change since the
+  first point of the window (`seriesDelta([points[0], touched])`, € and %, positive/negative
+  colour) — every `LineChart` in value mode gets it (property, projection included).
 - Under privacy mode, percentages remain visible while currency amounts are masked.
 - **Performance (%) = latent +/- value when available** (Synthèse and account screens):
   `recordSnapshot` (store) stores `Snapshot.gain` / `.cost` (EUR, from `accountGain` — holdings
@@ -34,7 +36,11 @@ and relative performance over time (in %).
   so deposits/withdrawals don't move the curve; a sale moves its gain out of "latent".
   `performanceSeries()` picks it when it has ≥ 2 points in the window, else falls back to
   `toPerformanceSeries` of the balance series (`basis: 'latent' | 'balance'`) — the screens show
-  a note (`chart.perf_*`) saying which basis is used. Snapshots older than this feature have no
+  a note (`chart.perf_*`) saying which basis is used. In `'percent'` mode both screens show a
+  latent-gain pill: the last latent point when `basis === 'latent'`, otherwise the **current**
+  gain from the PRUs (`accountGain` on the account screen, `latentGainTotal` — share-weighted — on
+  the Synthèse), so a freshly connected account (only today's snapshot carries `gain`/`cost`)
+  still shows its latent gain while the curve falls back to the balance. Snapshots older than this feature have no
   `gain`/`cost`; there is no backfill. Real estate (property screen, real-estate part of the
   Synthèse) stays balance-based. The demo generator writes `gain`/`cost` on its snapshots.
 - **Crosshair index is stale-prone**: `LineChart`'s `touchIdx` survives a change of `points`

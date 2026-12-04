@@ -85,6 +85,28 @@ export function accountGain(
   return { abs: gain, pct: (gain / cost) * 100, cost };
 }
 
+/**
+ * +/- value latente actuelle de plusieurs comptes (lignes avec PRU), pondérée par la
+ * quote-part de chacun. `undefined` si aucun compte n'a de PRU. Sert au badge de la vue
+ * « Performance (%) » tant que l'historique des +/- values ne permet pas de tracer la courbe.
+ */
+export function latentGainTotal(
+  accounts: Account[],
+  holdings: Holding[],
+  rates: FxRates
+): { abs: number; pct: number } | undefined {
+  let gain = 0;
+  let cost = 0;
+  for (const a of accounts) {
+    const g = accountGain(a, holdings, rates);
+    if (!g) continue;
+    const w = accountShare(a);
+    gain += g.abs * w;
+    cost += g.cost * w;
+  }
+  return cost > 0 ? { abs: gain, pct: (gain / cost) * 100 } : undefined;
+}
+
 export function lastSnapshot(accountId: string, snapshots: Snapshot[]): Snapshot | undefined {
   let best: Snapshot | undefined;
   for (const s of snapshots) {

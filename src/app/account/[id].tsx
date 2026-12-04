@@ -1,7 +1,7 @@
 /** Détail d'un compte : courbe, lignes, frais, mise à jour de valeur. */
 import { AccountFlows } from '@/components/AccountFlows';
 import { LineChart } from '@/components/LineChart';
-import { Button, Card, Chips, Dot, Empty, PeriodChips, SectionTitle, Segmented } from '@/components/ui';
+import { Button, Card, Chips, Dot, Empty, PeriodChips, Pill, SectionTitle, Segmented } from '@/components/ui';
 import { C, CONTENT, FONT, RADIUS, TABULAR, useStyles } from '@/constants/theme';
 import { mergeCandidates } from '@/lib/accountMerge';
 import { confirmAction } from '@/lib/confirm';
@@ -46,6 +46,7 @@ function makeStyles() {
     gainLabel: { color: C.textFaint, fontSize: FONT.sm, fontWeight: '400' },
     ownership: { color: C.textDim, fontSize: FONT.sm, fontWeight: '600', marginTop: 2 },
     lastUpdate: { color: C.textFaint, fontSize: FONT.sm, marginTop: 2 },
+    latentRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
     holdingRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12 },
     rowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.border },
     holdingName: { color: C.text, fontSize: FONT.md, fontWeight: '500' },
@@ -123,6 +124,16 @@ export default function AccountDetail() {
   const value = accountCurrentValue(account, allHoldings, snapshots, rates);
   const gain = accountGain(account, allHoldings, rates);
   const share = accountShare(account);
+  // Badge du mode % : dernier point de la courbe latente, sinon +/- value actuelle (PRU) tant que
+  // l'historique ne suffit pas à tracer la courbe (compte connecté récemment, par exemple).
+  const latestLatent = perf?.basis === 'latent' ? perf.points[perf.points.length - 1] : undefined;
+  const latentBadge = perf
+    ? latestLatent
+      ? { abs: latestLatent.rawValue!, pct: latestLatent.value }
+      : gain?.pct !== undefined
+        ? { abs: gain.abs, pct: gain.pct }
+        : undefined
+    : undefined;
   const last = lastSnapshot(account.id, snapshots);
   const isSynced = !!account.connectionId;
   const accountCurrency = account.currency ?? 'EUR';
@@ -203,6 +214,15 @@ export default function AccountDetail() {
               style={{ marginBottom: 0 }}
             />
           </View>
+          {latentBadge && (
+            <View style={styles.latentRow}>
+              <Pill
+                color={latentBadge.abs >= 0 ? C.positive : C.negative}
+                text={`${latentBadge.abs >= 0 ? '+' : ''}${formatEur(latentBadge.abs)}  ·  ${formatPct(latentBadge.pct, true)}`}
+              />
+              <Text style={styles.gainLabel}>{t('chart.plus_value_latente')}</Text>
+            </View>
+          )}
           <LineChart points={displayPoints} color={ACCOUNT_TYPE_COLORS[account.type]} mode={chartMode} />
           {perf && displayPoints.length >= 2 && (
             <Text style={styles.lastUpdate}>

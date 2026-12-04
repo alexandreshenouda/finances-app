@@ -183,16 +183,18 @@ fictif. Thème **Or** (par défaut) :
   dans le total (les comptes bancaires de type immobilier, eux, sont toujours comptés).
 - **Courbes de suivi** du patrimoine total et de chaque compte sur 1J / 1S / 1M / 3M / 6M / 1A /
   YTD / Max — les 5 échelles courantes en puces, les autres dans un menu déroulant (inspection au
-  doigt, variation absolue et en %).
+  doigt, variation absolue et en %). En mode Valeur, l'infobulle du point touché affiche le solde
+  et sa **variation depuis le début de la période** (en € et en %).
 - **Mode Valeur ou Performance (%)** : basculement direct sur tous les graphiques historiques
   (Synthèse, comptes, biens immobiliers) et configurable dans **Paramètres → Affichage** entre
   la valeur absolue en devise et la performance en %. Sur la Synthèse et les comptes, la vue
   Performance trace la **+/- value latente** (Σ +/- value / Σ prix de revient des lignes ayant un
   PRU, hors liquidités et immobilier) : un **versement ou un retrait ne fait pas bouger la
-  courbe**, contrairement à l'évolution du solde, et 0 % = prix de revient. La pastille de la
-  Synthèse affiche alors la +/- value latente actuelle. Cet historique est enregistré avec chaque
+  courbe**, contrairement à l'évolution du solde, et 0 % = prix de revient. Une pastille (Synthèse
+  et fiche compte) affiche alors la +/- value latente actuelle, **dès qu'elle est calculable** —
+  y compris quand la courbe ne peut pas encore la tracer. Cet historique est enregistré avec chaque
   snapshot à partir de cette version : tant qu'il ne couvre pas au moins deux points de la
-  période (ou pour un compte sans PRU, et pour les biens immobiliers), la courbe retombe sur
+  période (compte connecté récemment, compte sans PRU, et pour les biens immobiliers), la courbe retombe sur
   l'**évolution du solde**, partant de 0 % au premier jour de la période — une note sous le
   graphique indique la base utilisée. Dans tous les cas la **ligne repère 0 % en pointillés est
   toujours visible**, l'aire est ancrée dessus, et la courbe prend la **couleur du thème
