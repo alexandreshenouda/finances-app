@@ -25,7 +25,7 @@ several, read each.
 | `wealth-insights` | `diversification.ts`, JustETF / classification, `objectives.ts` (épargne de précaution), `projection.ts` |
 | `ai-counsel` | `aiCounsel.ts`, `StockCounselView`, `ai-settings`, `holding-detail`, IA section |
 | `real-estate-loans` | `realestate.ts` loans (immo/conso, stepped), `LoanCard`, `loan-form`, DVF local valuation |
-| `connectors` | any connector/import: `persistExternalAccounts`, cash flows & PEA ceiling (`cashflows.ts`), debug log & anonymisation (`debugLog.ts`, `logAnonymize.ts`), new-connector checklist |
+| `connectors` | any connector/import: `persistExternalAccounts`, manual → synced account merge (`accountMerge.ts`, `account-merge.tsx`), cash flows & PEA ceiling (`cashflows.ts`), debug log & anonymisation (`debugLog.ts`, `logAnonymize.ts`), new-connector checklist |
 | `connector-traderepublic` | `connectors/traderepublic.ts` (WS topics, envelopes, timeline history) |
 | `connector-fortuneo` | `connectors/fortuneo.ts`, `ft-connect.tsx`, `tools/fortuneo-probe.mjs` |
 | `connector-boursobank` | `connectors/boursobank.ts`, `bb-connect.tsx`, `modules/native-cookies/` |

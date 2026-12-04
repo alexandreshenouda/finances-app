@@ -217,6 +217,13 @@ fictif. Thème **Or** (par défaut) :
 - **Frais** : frais d'entrée, de gestion, droits de garde par compte ; frais courants par fonds.
 - **Ajout manuel** de comptes et de lignes quand la synchro est impossible (cas notamment des
   PEA / CTO / assurances vie, non couverts par les API bancaires).
+- **Fusion d'un compte manuel dans un compte synchronisé** (détail du compte → « Fusionner avec un
+  autre compte ») : quand on passe de la saisie à la main à la synchro, l'historique du compte
+  manuel est rattaché au compte synchronisé, puis le compte manuel est supprimé. Le compte
+  synchronisé fait foi : ses valeurs, flux, nom, type, solde et lignes sont conservés ; seuls
+  l'historique antérieur à sa première valeur et les champs qu'il n'a pas (établissement, date
+  d'ouverture, quote-part, frais, cumul des versements PEA) viennent du compte manuel. Un aperçu
+  détaille ce qui est repris ou écarté avant confirmation.
 - **Cours automatiques** pour valoriser les lignes manuelles : actions / ETF / fonds cotés via
   Yahoo Finance (ticker, ex. `WPEA.PA`, conversion en € automatique) ; crypto via CoinGecko
   (id, ex. `bitcoin`).
@@ -659,6 +666,7 @@ src/
     store.ts           store zustand persisté (AsyncStorage)
     secure.ts          secrets (expo-secure-store, repli localStorage sur web)
     aiCounsel.ts       moteur InvestCounsel AI : données Yahoo multi-échelle, indicateurs techniques, cône de projection et API Gemini
+    accountMerge.ts    fusion d'un compte manuel dans un compte synchronisé (plan + application)
     budget.ts          budget récurrent : capacité d'épargne, épargne constatée, repère 50/30/20
     portfolio.ts       valorisation comptes + construction des séries temporelles
     realestate.ts      estimation des biens, amortissement des crédits (constant/paliers)

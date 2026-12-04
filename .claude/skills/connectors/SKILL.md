@@ -1,6 +1,6 @@
 ---
 name: connectors
-description: "Shared connector and network plumbing of finances-app. Use before adding or changing any bank/broker connector or import, persistExternalAccounts / holdingMatchKey, ExternalAccount, cash flows (src/lib/cashflows.ts, mergeCashFlows, netContributions, dividendSummary, peaCeilingStatus, AccountFlows, peaDeposits), or the debug log and its anonymisation (src/lib/debugLog.ts, tracedFetch, src/lib/logAnonymize.ts, redactUrl, SECRET_PARAMS, NAME_KEYS / ACCOUNT_KEYS)."
+description: "Shared connector and network plumbing of finances-app. Use before adding or changing any bank/broker connector or import, persistExternalAccounts / holdingMatchKey, ExternalAccount, merging a manual account into a synced one (src/lib/accountMerge.ts, account-merge.tsx, store.mergeAccounts), cash flows (src/lib/cashflows.ts, mergeCashFlows, netContributions, dividendSummary, peaCeilingStatus, AccountFlows, peaDeposits), or the debug log and its anonymisation (src/lib/debugLog.ts, tracedFetch, src/lib/logAnonymize.ts, redactUrl, SECRET_PARAMS, NAME_KEYS / ACCOUNT_KEYS)."
 ---
 
 # Connectors: common rules, cash flows, debug log
@@ -54,6 +54,23 @@ and updated **in place** (same id): classification (`sectorWeights`, `countryWei
 `topHoldings`, cooldown), the user's name and — for `sourceKey` lines — a hand-corrected ticker
 survive a resync. Only lines gone at the provider are deleted. Don't go back to
 delete-and-recreate: every sync used to wipe the Diversification data until reclassification.
+
+## Merging a manual account into a synced one (`src/lib/accountMerge.ts`, `src/app/account-merge.tsx`)
+- Only **manual → synced** (`canMergeInto`: source without `connectionId`, target with one). The
+  screen opens from either account's detail (button shown when `mergeCandidates` is non-empty) and
+  always treats the manual one as the source; the source account is deleted afterwards.
+- **The synced account is the master.** `planAccountMerge` (pure, previewed in the UI) then
+  `store.mergeAccounts` → `applyAccountMerge`:
+  - snapshots: the source's are moved (`accountId` rewritten, `gain`/`cost` kept) only when dated
+    **strictly before** the target's first snapshot (`syncedFrom`); later ones are dropped;
+  - cash flows: same rule against the target's first flow (`flowsFrom` — connectors import flow
+    history older than their first snapshot), and never a duplicate `externalId`;
+  - investment ops: moved (deduped by `externalId`) only if the target keeps a ledger itself;
+  - holdings of the source are deleted (the connector owns the target's lines and would delete
+    moved ones at the next sync); target name / type / currency / cash / ids are kept;
+  - `MERGE_FILLABLE_FIELDS` (institution, openingDate, ownershipPct, fees, peaDeposits) are
+    copied only where the target has `undefined`.
+- An entity that gains an `accountId` reference must be handled there too (and in `deleteAccount`).
 
 ## Debug log & network requests (`src/lib/debugLog.ts`)
 - **Every HTTP request in `src/lib` goes through `tracedFetch(tag, url, init)`, never a bare

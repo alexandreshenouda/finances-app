@@ -3,6 +3,7 @@ import { AccountFlows } from '@/components/AccountFlows';
 import { LineChart } from '@/components/LineChart';
 import { Button, Card, Chips, Dot, Empty, PeriodChips, SectionTitle, Segmented } from '@/components/ui';
 import { C, CONTENT, FONT, RADIUS, TABULAR, useStyles } from '@/constants/theme';
+import { mergeCandidates } from '@/lib/accountMerge';
 import { confirmAction } from '@/lib/confirm';
 import { formatDate, formatDuration, formatEur, formatMoney, formatPct, formatQuantity, monthsBetween, todayKey } from '@/lib/format';
 import { toEur } from '@/lib/fx';
@@ -83,6 +84,11 @@ export default function AccountDetail() {
   );
   const recordSnapshot = useStore((s) => s.recordSnapshot);
   const deleteAccount = useStore((s) => s.deleteAccount);
+  // Fusion manuel → synchronisé : proposée dès qu'un compte de l'autre type existe.
+  const canMerge = useStore((s) => {
+    const acc = s.accounts.find((a) => a.id === id);
+    return !!acc && mergeCandidates(acc, s.accounts).length > 0;
+  });
 
   const defaultPeriod = useStore((s) => s.defaultPeriod);
   const chartMode = useStore((s) => s.chartMode);
@@ -376,6 +382,13 @@ export default function AccountDetail() {
           variant="secondary"
           onPress={() => router.push({ pathname: '/account-form', params: { accountId: account.id } })}
         />
+        {canMerge && (
+          <Button
+            title={t('accountDetail.fusionner')}
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/account-merge', params: { accountId: account.id } })}
+          />
+        )}
         <Button title={t('accountDetail.supprimer_bouton')} variant="danger" onPress={onDelete} />
       </ScrollView>
     </>
