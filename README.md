@@ -673,6 +673,9 @@ test/                  tests unitaires Vitest des calculs (voir « Tests »), + 
 demo/                  générateur du jeu de données fictif + le fichier importable
 tools/                 fortuneo-probe.mjs : sonde à lancer sur son propre compte Fortuneo
 docs/screenshots/      captures du README (or/ et classique/)
+AGENTS.md              règles transverses pour les agents de code (lu via CLAUDE.md)
+.claude/skills/        notes par domaine pour les agents (connecteurs, budget, graphiques,
+                       tests, CI…) : un SKILL.md chargé à la demande, indexé dans AGENTS.md
 ```
 
 Données locales : documents (comptes, lignes, snapshots, connexions, biens et crédits immobiliers)
