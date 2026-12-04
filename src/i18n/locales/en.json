@@ -234,12 +234,21 @@
     "budget_precaution_mismatch_why": "The target size of the safety cushion depends directly on essential expenses: an outdated base gives a target that is too low or too high.",
     "budget_precaution_mismatch_action": "Open the “Emergency fund” goal and use “Use the amounts from my budget” to align it.",
     "pea_ceiling_deposits_obs": "You have paid {{deposits}} into your PEA “{{name}}”, i.e. {{pct}} of the {{ceiling}} ceiling: {{remaining}} of deposits remain possible.",
-    "pea_ceiling_reached_obs": "You have paid {{deposits}} into your PEA “{{name}}”: the {{ceiling}} deposit ceiling has been reached."
+    "pea_ceiling_reached_obs": "You have paid {{deposits}} into your PEA “{{name}}”: the {{ceiling}} deposit ceiling has been reached.",
+    "perso_titre": "My target allocation",
+    "perso_hint": "Split 100% across the four buckets. Real estate and “other” accounts stay outside the model.",
+    "perso_champ": "Target share: {{bucket}}",
+    "perso_total": "Total",
+    "perso_total_ko": "The total is {{total}}: it must be 100%.",
+    "perso_invalide": "Enter a percentage between 0 and 100 in each bucket.",
+    "perso_non_enregistre": "Unsaved changes.",
+    "perso_enregistrer": "Save my allocation"
   },
   "riskProfiles": {
     "prudent": "Conservative",
     "equilibre": "Balanced",
-    "dynamique": "Growth"
+    "dynamique": "Growth",
+    "personnalise": "Custom"
   },
   "allocationBuckets": {
     "liquidites": "Cash",

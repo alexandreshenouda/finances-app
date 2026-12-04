@@ -1,4 +1,5 @@
 /** Rubrique Diversification (onglet Analyse) : avertissement légal, comparaison à un profil de référence, suggestions. */
+import { CustomAllocationEditor } from '@/components/CustomAllocationEditor';
 import { InsightCard } from '@/components/InsightCard';
 import { LegalDisclaimer } from '@/components/LegalDisclaimer';
 import { Button, Card, Chips, Empty, ProgressBar, SectionTitle } from '@/components/ui';
@@ -63,6 +64,7 @@ export function DiversificationSection() {
   const budgetIncludeLoans = useStore((s) => s.budgetIncludeLoans);
   const riskProfile = useStore((s) => s.riskProfile);
   const setRiskProfile = useStore((s) => s.setRiskProfile);
+  const customAllocation = useStore((s) => s.customAllocation);
   // Re-render au changement de mode confidentialité ; aussi dépendance du memo des
   // insights, dont les montants sont formatés (donc masqués ou non) au calcul.
   const privacyMode = useStore((s) => s.privacyMode);
@@ -147,8 +149,8 @@ export function DiversificationSection() {
   const totalValue = useMemo(() => Array.from(byType.values()).reduce((a, b) => a + b, 0), [byType]);
 
   const comparison = useMemo(
-    () => computeAllocationComparison(byType, riskProfile),
-    [byType, riskProfile]
+    () => computeAllocationComparison(byType, riskProfile, customAllocation),
+    [byType, riskProfile, customAllocation]
   );
 
   const insights = useMemo(
@@ -162,10 +164,11 @@ export function DiversificationSection() {
         rates,
         objectives,
         riskProfile,
+        customAllocation,
         budget: { items: budgetItems, loans, includeLoans: budgetIncludeLoans },
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- privacyMode : voir plus haut
-    [active, holdings, snapshots, byType, totalValue, rates, objectives, riskProfile, budgetItems, loans, budgetIncludeLoans, privacyMode]
+    [active, holdings, snapshots, byType, totalValue, rates, objectives, riskProfile, customAllocation, budgetItems, loans, budgetIncludeLoans, privacyMode]
   );
 
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -203,6 +206,7 @@ export function DiversificationSection() {
 
       <SectionTitle>{t('diversification.profil_reference')}</SectionTitle>
       <Chips options={RISK_PROFILE_ORDER} value={riskProfile} onChange={setRiskProfile} labels={RISK_PROFILE_LABELS} />
+      {riskProfile === 'personnalise' && <CustomAllocationEditor />}
 
       {comparison.modeledTotal > 0 ? (
         <Card>

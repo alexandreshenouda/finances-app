@@ -246,7 +246,7 @@ fictif. Thème **Or** (par défaut) :
 - **Trésorerie dormante & Adéquation aux objectifs** : détection des liquidités excédentaires sur compte courant à transférer vers des livrets garantis (Livret A, LDDS), et contrôle de l'adéquation entre l'échéance des projets court/long terme et la volatilité des actifs.
 - **Épargne de précaution** : invitation à la définir si elle manque, alerte si les dépenses vitales dépassent les revenus, comparaison de la durée choisie avec la durée suggérée (cible trop faible ou très prudente), et suivi du matelas réel (livrets + comptes courants) : insuffisant, en cours de constitution — avec un **plan chiffré** (la moitié de la marge mensuelle après dépenses vitales, et le délai pour atteindre la cible) quand les revenus sont connus — ou excédentaire.
 - **Rééquilibrage par les flux entrants (*Cash-flow rebalancing*)** : recommandation de rééquilibrer par l'orientation des futurs versements réguliers (DCA) plutôt que par des arbitrages imposables.
-- **Diversification sectorielle & géographique** : rubrique de l'onglet **Analyse** comparant votre patrimoine à un profil de référence (Prudent, Équilibré, Dynamique) et alertant sur les concentrations excessives.
+- **Diversification sectorielle & géographique** : rubrique de l'onglet **Analyse** comparant votre patrimoine à un profil de référence (Prudent, Équilibré, Dynamique, ou **Personnalisé** : vous saisissez votre propre répartition cible entre liquidités, fonds euro / PER, actions & marchés et cryptoactifs, qui doit totaliser 100 %) et alertant sur les concentrations excessives.
 - **Classification multi-sources** : JustETF (scraping temps réel pour ETFs UCITS et actions) → Yahoo Finance (secteur actions) → table locale de repli (`referenceEtfs.ts`).
 
 **Immobilier & crédits**
@@ -358,7 +358,8 @@ fictif. Thème **Or** (par défaut) :
 - **Export / import** JSON (sans les identifiants) : sauvegarde intégrale incluant comptes,
   lignes (avec ventilations sectorielles, géographiques, top holdings et frais issus de JustETF),
   historique des snapshots, biens immobiliers, crédits, objectifs d'épargne, scénarios de
-  projection sauvegardés et flux constatés (versements, dividendes). Presse-papiers partout, et fichier (partage / sélecteur de documents) sur
+  projection sauvegardés, flux constatés (versements, dividendes) et profil de référence de la
+  Diversification (avec la répartition personnalisée). Presse-papiers partout, et fichier (partage / sélecteur de documents) sur
   Android. Les exports antérieurs restent rétro-compatibles.
 
 ## Lancer l'app

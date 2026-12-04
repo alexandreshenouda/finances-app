@@ -10,17 +10,21 @@ import { accountCurrentValue, accountShare, holdingCurrency, holdingValueEur } f
 import {
   ACCOUNT_TYPE_LABELS,
   ALLOCATION_BUCKET_LABELS,
+  ALLOCATION_BUCKET_ORDER,
   COUNTRY_LABELS,
   SECTOR_LABELS,
+  sanitizeCustomAllocation,
   type Account,
   type AccountType,
   type AllocationBucket,
   type BudgetItem,
+  type CustomAllocation,
   type CountryCode,
   type FxRates,
   type Holding,
   type Loan,
   type Objective,
+  type PresetRiskProfile,
   type RiskProfile,
   type SectorKey,
   type Snapshot,
@@ -950,13 +954,31 @@ const BUCKET_TYPES: Record<AllocationBucket, AccountType[]> = {
   crypto: ['crypto'],
 };
 
-const BUCKET_ORDER: AllocationBucket[] = ['liquidites', 'fonds_euro_per', 'actions_marches', 'crypto'];
+const BUCKET_ORDER = ALLOCATION_BUCKET_ORDER;
 
-const TARGET_ALLOCATIONS: Record<RiskProfile, Record<AllocationBucket, number>> = {
+const TARGET_ALLOCATIONS: Record<PresetRiskProfile, Record<AllocationBucket, number>> = {
   prudent: { liquidites: 0.35, fonds_euro_per: 0.45, actions_marches: 0.2, crypto: 0 },
   equilibre: { liquidites: 0.2, fonds_euro_per: 0.35, actions_marches: 0.4, crypto: 0.05 },
   dynamique: { liquidites: 0.1, fonds_euro_per: 0.2, actions_marches: 0.6, crypto: 0.1 },
 };
+
+/**
+ * Répartition cible (fractions, somme = 1) d'un profil. `personnalise` prend `custom` (en %)
+ * renormalisée par sa somme — une sauvegarde importée qui ne totalise pas 100 reste exploitable ;
+ * absente ou invalide, on retombe sur le profil équilibré.
+ */
+export function targetAllocation(
+  riskProfile: RiskProfile,
+  custom?: CustomAllocation
+): Record<AllocationBucket, number> {
+  if (riskProfile !== 'personnalise') return TARGET_ALLOCATIONS[riskProfile];
+  const valid = sanitizeCustomAllocation(custom);
+  if (!valid) return TARGET_ALLOCATIONS.equilibre;
+  const sum = BUCKET_ORDER.reduce((acc, b) => acc + valid[b], 0);
+  const out = {} as Record<AllocationBucket, number>;
+  for (const b of BUCKET_ORDER) out[b] = valid[b] / sum;
+  return out;
+}
 
 export interface AllocationComparisonRow {
   bucket: AllocationBucket;
@@ -980,9 +1002,10 @@ function bucketValues(byType: Map<AccountType, number>): Record<AllocationBucket
 
 export function computeAllocationComparison(
   byType: Map<AccountType, number>,
-  riskProfile: RiskProfile
+  riskProfile: RiskProfile,
+  customAllocation?: CustomAllocation
 ): AllocationComparison {
-  const target = TARGET_ALLOCATIONS[riskProfile];
+  const target = targetAllocation(riskProfile, customAllocation);
   const raw = bucketValues(byType);
   const modeledTotal = BUCKET_ORDER.reduce((sum, b) => sum + raw[b], 0);
   const excludedTotal = (byType.get('immobilier') ?? 0) + (byType.get('autre') ?? 0);
@@ -996,8 +1019,12 @@ export function computeAllocationComparison(
   return { rows, modeledTotal, excludedTotal };
 }
 
-function allocationGap(byType: Map<AccountType, number>, riskProfile: RiskProfile): Insight | null {
-  const { rows, modeledTotal } = computeAllocationComparison(byType, riskProfile);
+function allocationGap(
+  byType: Map<AccountType, number>,
+  riskProfile: RiskProfile,
+  customAllocation?: CustomAllocation
+): Insight | null {
+  const { rows, modeledTotal } = computeAllocationComparison(byType, riskProfile, customAllocation);
   if (modeledTotal <= 0) return null;
 
   let worst: AllocationComparisonRow | null = null;
@@ -1219,10 +1246,12 @@ export function computeInsights(input: {
   rates: FxRates;
   objectives: Objective[];
   riskProfile: RiskProfile;
+  /** Répartition cible (en %) du profil `personnalise` ; ignorée pour les autres profils. */
+  customAllocation?: CustomAllocation;
   /** Budget récurrent ; absent = aucun conseil budget (les autres règles sont inchangées). */
   budget?: { items: BudgetItem[]; loans: Loan[]; includeLoans: boolean };
 }): Insight[] {
-  const { accounts, holdings, snapshots, byType, totalValue, rates, objectives, riskProfile, budget } = input;
+  const { accounts, holdings, snapshots, byType, totalValue, rates, objectives, riskProfile, customAllocation, budget } = input;
   const bySeverity = (list: Insight[]) => list.sort((a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity]);
   const budgetInsights = budget
     ? computeBudgetInsights({
@@ -1250,7 +1279,7 @@ export function computeInsights(input: {
     cryptoExposure(byType, totalValue),
     illiquidExposure(byType, totalValue),
     currencyExposure(holdings, accountsById, rates, totalValue),
-    allocationGap(byType, riskProfile),
+    allocationGap(byType, riskProfile, customAllocation),
     sectorConcentration(holdings, accountsById, rates, byType),
     geoConcentration(holdings, accountsById, rates, byType),
   ];

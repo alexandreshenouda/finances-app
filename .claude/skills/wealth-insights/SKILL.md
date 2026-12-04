@@ -32,6 +32,16 @@ Area notes split out of `AGENTS.md`, whose cross-cutting rules (privacy mode, `u
   already classified, i.e. the unités de compte; a fonds euros has neither and stays out. Every
   holding counted as covered is thus in the pool, so coverage can't exceed 100 % (classified
   life-insurance UCs used to show "146 % des lignes classables couvertes").
+- **Reference profile** (`store.riskProfile`): `prudent` / `equilibre` / `dynamique` have fixed
+  targets (`TARGET_ALLOCATIONS`); `personnalise` uses `store.customAllocation` (**percent** per
+  `AllocationBucket`, default = the équilibré split), edited in `CustomAllocationEditor.tsx` (shown
+  under the chips when that profile is selected; Save only enabled when the total is 100 %). Always
+  go through `targetAllocation(profile, custom)` — it renormalises a custom split by its sum and
+  falls back to équilibré when it is missing/invalid. `computeAllocationComparison` and
+  `computeInsights` take the custom split as an optional extra argument / field.
+- `riskProfile` and `customAllocation` are part of `AppData` (backup export). `importData` only
+  applies them when valid (`isRiskProfile` / `sanitizeCustomAllocation`); an older export without
+  them keeps the current setting.
 - Cards in `InsightCard.tsx` support accordion expansion (`whyKey` and `actionKey`) and category filtering chips in `DiversificationSection.tsx`.
 
 ## Épargne de précaution : suggestion & conseils (`src/lib/objectives.ts`, `src/lib/diversification.ts`)

@@ -234,12 +234,21 @@
     "budget_precaution_mismatch_why": "Le montant cible du matelas de sécurité dépend directement des dépenses vitales : une base périmée donne une cible trop basse ou trop haute.",
     "budget_precaution_mismatch_action": "Ouvrez l'objectif « Épargne de précaution » et utilisez « Reprendre les montants de mon budget » pour l'aligner.",
     "pea_ceiling_deposits_obs": "Vous avez versé {{deposits}} sur votre PEA « {{name}} », soit {{pct}} du plafond de {{ceiling}} : il reste {{remaining}} de versements possibles.",
-    "pea_ceiling_reached_obs": "Vous avez versé {{deposits}} sur votre PEA « {{name}} » : le plafond de versements de {{ceiling}} est atteint."
+    "pea_ceiling_reached_obs": "Vous avez versé {{deposits}} sur votre PEA « {{name}} » : le plafond de versements de {{ceiling}} est atteint.",
+    "perso_titre": "Ma répartition cible",
+    "perso_hint": "Répartissez 100 % entre les quatre poches. L'immobilier et les comptes « autre » restent hors du modèle.",
+    "perso_champ": "Part cible : {{bucket}}",
+    "perso_total": "Total",
+    "perso_total_ko": "Le total fait {{total}} : il doit faire 100 %.",
+    "perso_invalide": "Saisissez un pourcentage entre 0 et 100 dans chaque poche.",
+    "perso_non_enregistre": "Modifications non enregistrées.",
+    "perso_enregistrer": "Enregistrer ma répartition"
   },
   "riskProfiles": {
     "prudent": "Prudent",
     "equilibre": "Équilibré",
-    "dynamique": "Dynamique"
+    "dynamique": "Dynamique",
+    "personnalise": "Personnalisé"
   },
   "allocationBuckets": {
     "liquidites": "Liquidités",

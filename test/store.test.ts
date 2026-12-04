@@ -7,7 +7,7 @@ import { C, THEMES } from '@/constants/theme';
 import { formatEur, formatPct, todayKey } from '@/lib/format';
 import i18next from '@/lib/i18n';
 import { exportData, useStore, type AppData } from '@/lib/store';
-import { DEFAULT_FX_RATES, DEFAULT_PROJECTION_SETTINGS } from '@/lib/types';
+import { DEFAULT_CUSTOM_ALLOCATION, DEFAULT_FX_RATES, DEFAULT_PROJECTION_SETTINGS } from '@/lib/types';
 import { account, holding, loan, objective, property, snapshot } from './factories';
 
 const S = () => useStore.getState();
@@ -452,6 +452,8 @@ describe('import / export / remise à zéro', () => {
         source: 'revolut-csv',
       },
     ],
+    riskProfile: 'personnalise',
+    customAllocation: { liquidites: 10, fonds_euro_per: 25, actions_marches: 55, crypto: 10 },
   };
 
   it('restitue à l’export exactement ce qui a été importé', () => {
@@ -473,7 +475,30 @@ describe('import / export / remise à zéro', () => {
       budgetItems: [],
       cashFlows: [],
       investmentOps: [],
+      riskProfile: 'equilibre',
+      customAllocation: DEFAULT_CUSTOM_ALLOCATION,
     });
+  });
+
+  it('garde le profil en place quand l’export n’en a pas ou en a un invalide', () => {
+    S().setRiskProfile('dynamique');
+    S().setCustomAllocation({ liquidites: 5, fonds_euro_per: 15, actions_marches: 70, crypto: 10 });
+    S().importData({ accounts: [] } as unknown as AppData);
+    expect(S().riskProfile).toBe('dynamique');
+    expect(S().customAllocation).toEqual({ liquidites: 5, fonds_euro_per: 15, actions_marches: 70, crypto: 10 });
+
+    S().importData({
+      accounts: [],
+      riskProfile: 'audacieux',
+      customAllocation: { liquidites: -5, fonds_euro_per: 15, actions_marches: 80, crypto: 10 },
+    } as unknown as AppData);
+    expect(S().riskProfile).toBe('dynamique');
+    expect(S().customAllocation.liquidites).toBe(5);
+
+    S().importData({ accounts: [], customAllocation: { liquidites: 0, fonds_euro_per: 0, actions_marches: 0, crypto: 0 } } as unknown as AppData);
+    expect(S().customAllocation.liquidites).toBe(5);
+    S().importData({ accounts: [], customAllocation: { liquidites: 50, fonds_euro_per: 50 } } as unknown as AppData);
+    expect(S().customAllocation.liquidites).toBe(5);
   });
 
   it('remet données et réglages par défaut', () => {
@@ -482,6 +507,8 @@ describe('import / export / remise à zéro', () => {
     S().setThemePref('classique');
     S().setChartMode('percent');
     S().setAppLock(true);
+    S().setRiskProfile('personnalise');
+    S().setCustomAllocation({ liquidites: 0, fonds_euro_per: 0, actions_marches: 100, crypto: 0 });
     S().resetAll();
     expect(exportData()).toEqual({
       accounts: [],
@@ -495,6 +522,8 @@ describe('import / export / remise à zéro', () => {
       budgetItems: [],
       cashFlows: [],
       investmentOps: [],
+      riskProfile: 'equilibre',
+      customAllocation: DEFAULT_CUSTOM_ALLOCATION,
     });
     expect(S().appLock).toBe(false);
     expect(S()).toMatchObject({ privacyMode: false, theme: 'or', chartMode: 'value', language: 'fr' });
@@ -508,6 +537,7 @@ describe('persistance AsyncStorage', () => {
     const persisted = JSON.parse(raw!).state;
     expect(persisted.accounts[0].name).toBe('Livret A');
     expect(persisted).toHaveProperty('projectionSettings');
+    expect(persisted).toHaveProperty('customAllocation');
     expect(persisted).not.toHaveProperty('hydrated');
     expect(persisted).not.toHaveProperty('upsertAccount');
   });
