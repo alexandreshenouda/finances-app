@@ -16468,5 +16468,13 @@
       "amount": 150,
       "label": "Versement programmé"
     }
-  ]
+  ],
+  "investmentOps": [],
+  "riskProfile": "equilibre",
+  "customAllocation": {
+    "liquidites": 15,
+    "fonds_euro_per": 25,
+    "actions_marches": 55,
+    "crypto": 5
+  }
 }

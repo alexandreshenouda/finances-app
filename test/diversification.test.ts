@@ -6,11 +6,23 @@ import {
   computeBudgetInsights,
   computeClassificationBreakdown,
   computeInsights,
+  targetAllocation,
   type Insight,
 } from '@/lib/diversification';
 import { formatEur, formatPct, todayKey } from '@/lib/format';
 import i18next from '@/lib/i18n';
-import type { Account, AccountType, BudgetItem, Loan, Objective, RiskProfile, Snapshot } from '@/lib/types';
+import {
+  DEFAULT_CUSTOM_ALLOCATION,
+  sanitizeCustomAllocation,
+  type Account,
+  type AccountType,
+  type BudgetItem,
+  type CustomAllocation,
+  type Loan,
+  type Objective,
+  type RiskProfile,
+  type Snapshot,
+} from '@/lib/types';
 import { RATES, account, budgetItem, holding, loan, objective, snapshot } from './factories';
 
 const byType = (entries: Partial<Record<AccountType, number>>) =>
@@ -23,6 +35,7 @@ const insights = (over: {
   totalValue?: number;
   objectives?: Objective[];
   riskProfile?: RiskProfile;
+  customAllocation?: CustomAllocation;
 } = {}): Insight[] =>
   computeInsights({
     accounts: over.accounts ?? [],
@@ -33,10 +46,47 @@ const insights = (over: {
     rates: RATES,
     objectives: over.objectives ?? [],
     riskProfile: over.riskProfile ?? 'equilibre',
+    customAllocation: over.customAllocation,
   });
 
 const ids = (list: Insight[]) => list.map((i) => i.id);
 const find = (list: Insight[], id: string) => list.find((i) => i.id === id);
+
+describe('targetAllocation', () => {
+  it('renormalise une répartition personnalisée qui ne totalise pas 100', () => {
+    const t = targetAllocation('personnalise', { liquidites: 1, fonds_euro_per: 1, actions_marches: 2, crypto: 0 });
+    expect(t).toEqual({ liquidites: 0.25, fonds_euro_per: 0.25, actions_marches: 0.5, crypto: 0 });
+  });
+
+  it('retombe sur le profil équilibré sans répartition personnalisée valide', () => {
+    const equilibre = targetAllocation('equilibre');
+    expect(targetAllocation('personnalise')).toEqual(equilibre);
+    expect(targetAllocation('personnalise', { liquidites: 0, fonds_euro_per: 0, actions_marches: 0, crypto: 0 })).toEqual(equilibre);
+    expect(
+      targetAllocation('personnalise', { liquidites: Number.NaN, fonds_euro_per: 50, actions_marches: 50, crypto: 0 })
+    ).toEqual(equilibre);
+  });
+
+  it('part par défaut de la répartition du profil équilibré', () => {
+    expect(targetAllocation('personnalise', DEFAULT_CUSTOM_ALLOCATION)).toEqual(targetAllocation('equilibre'));
+  });
+});
+
+describe('sanitizeCustomAllocation', () => {
+  it('accepte quatre nombres finis ≥ 0 de somme non nulle, refuse le reste', () => {
+    expect(sanitizeCustomAllocation({ liquidites: 10, fonds_euro_per: 20, actions_marches: 60, crypto: 10, extra: 1 })).toEqual({
+      liquidites: 10,
+      fonds_euro_per: 20,
+      actions_marches: 60,
+      crypto: 10,
+    });
+    expect(sanitizeCustomAllocation(undefined)).toBeNull();
+    expect(sanitizeCustomAllocation('50/50')).toBeNull();
+    expect(sanitizeCustomAllocation({ liquidites: 50, fonds_euro_per: 50, actions_marches: 0 })).toBeNull();
+    expect(sanitizeCustomAllocation({ liquidites: '50', fonds_euro_per: 50, actions_marches: 0, crypto: 0 })).toBeNull();
+    expect(sanitizeCustomAllocation({ liquidites: Infinity, fonds_euro_per: 0, actions_marches: 0, crypto: 0 })).toBeNull();
+  });
+});
 
 describe('computeAllocationComparison', () => {
   it('range les types de compte dans les quatre poches de référence', () => {
@@ -69,6 +119,14 @@ describe('computeAllocationComparison', () => {
       expect(cmp.rows.reduce((s, r) => s + r.targetPct, 0)).toBeCloseTo(100, 10);
       expect(cmp.rows.reduce((s, r) => s + r.actualPct, 0)).toBeCloseTo(100, 10);
     }
+  });
+
+  it('prend la répartition personnalisée (en %) pour le profil « personnalisé »', () => {
+    const custom = { liquidites: 15, fonds_euro_per: 0, actions_marches: 70, crypto: 15 };
+    const cmp = computeAllocationComparison(byType({ livret: 1 }), 'personnalise', custom);
+    expect(cmp.rows.map((r) => r.targetPct)).toEqual([15, 0, 70, 15]);
+    // Ignorée pour un profil prédéfini.
+    expect(computeAllocationComparison(byType({}), 'prudent', custom).rows.map((r) => r.targetPct)).toEqual([35, 45, 20, 0]);
   });
 
   it('ne divise pas par zéro sur un patrimoine modélisable vide', () => {
@@ -581,6 +639,23 @@ describe('computeInsights — écart à la répartition cible', () => {
     expect(find(insights({ byType: allocation, totalValue: 100, riskProfile: 'prudent' }), 'allocation-gap')?.severity).toBe(
       'warning'
     );
+  });
+
+  it('mesure l’écart à la répartition personnalisée', () => {
+    const allocation = byType({ courant: 10, assurance_vie: 20, pea: 60, crypto: 10 });
+    const same = { liquidites: 10, fonds_euro_per: 20, actions_marches: 60, crypto: 10 };
+    expect(find(insights({ byType: allocation, riskProfile: 'personnalise', customAllocation: same }), 'allocation-gap')).toBeUndefined();
+
+    const gap = find(
+      insights({
+        byType: allocation,
+        riskProfile: 'personnalise',
+        customAllocation: { liquidites: 20, fonds_euro_per: 30, actions_marches: 20, crypto: 30 },
+      }),
+      'allocation-gap'
+    );
+    expect(gap?.severity).toBe('warning');
+    expect(gap?.params).toMatchObject({ targetPct: formatPct(20), actualPct: formatPct(60) });
   });
 });
 
