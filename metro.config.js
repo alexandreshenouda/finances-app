@@ -1,10 +1,13 @@
+const path = require('path');
 const { getDefaultConfig } = require('expo/metro-config');
 
 const config = getDefaultConfig(__dirname);
 
 // Worktrees of parallel Claude Code sessions (.claude/worktrees/*, each with its own node_modules):
 // Metro must neither bundle nor watch them — watching them exhausts the inotify limit (ENOSPC).
-const WORKTREES = /[/\\]\.claude[/\\]worktrees[/\\].*/;
+// Anchored on this project's root: a Metro started *inside* a worktree must not block itself.
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const WORKTREES = new RegExp(`^${escapeRegExp(path.join(__dirname, '.claude', 'worktrees'))}[/\\\\].*`);
 const previousBlockList = config.resolver.blockList;
 config.resolver.blockList = [
   ...(Array.isArray(previousBlockList) ? previousBlockList : previousBlockList ? [previousBlockList] : []),
